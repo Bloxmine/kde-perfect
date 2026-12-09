@@ -11,6 +11,7 @@
 #   perfect.sh symicons NAME... -> NAME<TAB>file for each monochrome icon found: from the
 #                               current icon theme if it has one, else from Breeze
 #   perfect.sh open TARGET  -> open a file, folder, URL or .desktop file
+#   perfect.sh lock         -> lock the screen
 #   perfect.sh exists PATH  -> prints 1 when PATH exists, else 0
 #   perfect.sh picture DIR NAME... -> the first DIR/NAME.{jpg,jpeg,png,webp} that exists
 
@@ -163,6 +164,9 @@ picture)
             [[ -f $dir/$n.$e ]] && { printf '%s\n' "$dir/$n.$e"; exit 0; }
         done
     done
+    ;;
+lock)
+    loginctl lock-session 2>/dev/null || qdbus6 org.freedesktop.ScreenSaver /ScreenSaver Lock >/dev/null 2>&1
     ;;
 open)
     setsid -f kioclient exec "$1" >/dev/null 2>&1

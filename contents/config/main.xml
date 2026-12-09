@@ -24,6 +24,16 @@
   <group name="Search">
     <!-- KRunner plugin ids; empty = Plasma's default set -->
     <entry name="searchRunners" type="StringList"><default></default></entry>
+    <!-- calculator and unit answers on a card above the results -->
+    <entry name="searchAnswers" type="Bool"><default>true</default></entry>
+    <!-- power actions and quick toggles ("lock", "wifi") above the results -->
+    <entry name="searchActions" type="Bool"><default>true</default></entry>
+    <!-- close matches for misspelt app names ("dolpin") -->
+    <entry name="searchFuzzy" type="Bool"><default>true</default></entry>
+    <entry name="searchGames" type="Bool"><default>true</default></entry>
+    <!-- recent searches, newest first; shown under the search field -->
+    <entry name="rememberSearches" type="Bool"><default>true</default></entry>
+    <entry name="searchHistory" type="StringList"><default></default></entry>
   </group>
   <group name="Widgets">
     <!-- JSON list of {type, w, h}; w in columns, h in half-tile rows -->

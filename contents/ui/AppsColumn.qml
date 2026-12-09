@@ -33,6 +33,11 @@ FocusScope {
             Keys.onEnterPressed: column.menu.activateFirstResult()
         }
 
+        RecentSearches {
+            menu: column.menu
+            Layout.fillWidth: true
+        }
+
         Kirigami.Heading {
             level: 3
             text: i18n("All apps")

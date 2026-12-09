@@ -9,6 +9,12 @@ import org.kde.kcmutils as KCM
 KCM.SimpleKCM {
     id: page
     property var cfg_searchRunners: []
+    property alias cfg_searchAnswers: answersBox.checked
+    property alias cfg_searchActions: actionsBox.checked
+    property alias cfg_searchFuzzy: fuzzyBox.checked
+    property alias cfg_searchGames: gamesBox.checked
+    property alias cfg_rememberSearches: rememberBox.checked
+    property var cfg_searchHistory: []
 
     readonly property var known: [
         ["krunner_services",         i18n("Applications")],
@@ -60,6 +66,37 @@ KCM.SimpleKCM {
             wrapMode: Text.Wrap
             text: i18n("Search uses Plasma's search plugins. Pick the ones the menu should use; their own settings are in System Settings → Search → Plasma Search.")
         }
+        QQC2.CheckBox {
+            id: answersBox
+            Kirigami.FormData.label: i18n("Above the results:")
+            text: i18n("Calculator and unit answers (Enter copies them)")
+        }
+        QQC2.CheckBox {
+            id: actionsBox
+            text: i18n("Actions and toggles (\"lock\", \"restart\", \"wifi\")")
+        }
+        QQC2.CheckBox {
+            id: gamesBox
+            text: i18n("Games")
+        }
+        QQC2.CheckBox {
+            id: fuzzyBox
+            text: i18n("Apps you may have misspelt (\"dolpin\" → Dolphin)")
+        }
+        RowLayout {
+            Kirigami.FormData.label: i18n("History:")
+            QQC2.CheckBox {
+                id: rememberBox
+                text: i18n("Remember recent searches")
+            }
+            QQC2.Button {
+                text: i18n("Forget")
+                icon.name: "edit-clear-history"
+                enabled: Array.from(page.cfg_searchHistory || []).length > 0
+                onClicked: page.cfg_searchHistory = []
+            }
+        }
+        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Search plugins") }
         QQC2.Button {
             text: i18n("Use Recommended Set")
             icon.name: "edit-undo"

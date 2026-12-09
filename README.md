@@ -7,6 +7,12 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
 ## Features
 
 - **Search everything:** type anywhere in the menu to search apps, files, settings, the calculator, unit conversion, web shortcuts and more. It uses Plasma's own search plugins, and you choose which ones in the settings.
+  - Sums and unit conversions (`2+2*3`, `10 km in mi`) show their answer on a card at the top. Press Enter to copy it.
+  - Actions and toggles come straight up: type `lock`, `restart` or `game mode`, or `wifi`, `bluetooth` or `night light` to switch them from the results.
+  - Your games show up as covers, by name or initials (`rdr`).
+  - Misspelt app names still find the app: `dolpin` offers Dolphin.
+  - Chips above the results narrow them to one kind (Applications, Files, System Settings…). Use ← and → to switch between them.
+  - Recent searches wait under the empty search field. You can turn that off or clear them.
 - **All apps:** an A–Z list of every app on the left.
 - **Pinned:** your favourite apps in a grid. These are your Plasma favourites, so they start out the same as Kickoff's. Right-click any app to pin or unpin it. Drag a pinned app, or press Ctrl+arrow keys, to move it.
 - **Widgets:** weather, clock, calendar, media player, quick toggles, battery, system monitor and a note, laid out on a tile grid.

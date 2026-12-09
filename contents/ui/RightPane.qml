@@ -41,6 +41,12 @@ FocusScope {
             Keys.onEnterPressed: pane.menu.activateFirstResult()
         }
 
+        RecentSearches {
+            menu: pane.menu
+            Layout.fillWidth: true
+            visible: pane.showSearchField && menu.cfg.rememberSearches && !menu.searching && history.length > 0
+        }
+
         SearchResults {
             id: results
             menu: pane.menu

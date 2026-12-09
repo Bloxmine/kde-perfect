@@ -105,6 +105,64 @@ PlasmoidItem {
         favoritesModel: root.favoritesModel
     }
 
+    // calculator and unit conversion, asked separately so the answer can go on its own card
+    readonly property var answerModel: Kicker.RunnerModel {
+        appletInterface: root
+        mergeResults: true
+        runners: ["calculator", "unitconverter"]
+        query: root.cfg.searchAnswers ? root.searchText : ""
+    }
+
+    // the quick toggles' back ends, for the toggles widget and for search
+    readonly property Toggles toggles: Toggles {}
+
+    // every app and power action as plain lists, for matching in search
+    property var appList: []          // [{row, name, icon, favoriteId}]
+    Instantiator {
+        id: appsInst
+        model: root.allAppsModel
+        delegate: QtObject {
+            required property int index
+            required property var model
+            readonly property var entry: ({ row: index, name: model.display || "", icon: model.decoration, favoriteId: model.favoriteId || "" })
+        }
+        onObjectAdded: listTimer.restart()
+        onObjectRemoved: listTimer.restart()
+    }
+    property var powerList: []        // [{row, name, icon, id}]
+    Instantiator {
+        id: powerInst
+        model: root.systemModel
+        delegate: QtObject {
+            required property int index
+            required property var model
+            readonly property var entry: ({ row: index, name: model.display || "", icon: model.decoration, id: model.favoriteId || "" })
+        }
+        onObjectAdded: listTimer.restart()
+        onObjectRemoved: listTimer.restart()
+    }
+    Timer {
+        id: listTimer
+        interval: 50
+        onTriggered: {
+            const a = [], p = []
+            for (let i = 0; i < appsInst.count; i++) if (appsInst.objectAt(i)) a.push(appsInst.objectAt(i).entry)
+            for (let i = 0; i < powerInst.count; i++) if (powerInst.objectAt(i)) p.push(powerInst.objectAt(i).entry)
+            root.appList = a
+            root.powerList = p
+        }
+    }
+
+    // what was searched for, newest first
+    function rememberSearch(text) {
+        text = String(text).trim()
+        if (!cfg.rememberSearches || text.length < 2) return
+        const h = Array.from(cfg.searchHistory || []).filter(t => t.toLowerCase() !== text.toLowerCase())
+        h.unshift(text)
+        cfg.searchHistory = h.slice(0, 8)
+    }
+    function forgetSearches() { cfg.searchHistory = [] }
+
     readonly property var recentDocsModel: Kicker.RecentUsageModel {
         shownItems: Kicker.RecentUsageModel.OnlyDocs
         ordering: Kicker.RecentUsageModel.Recent
