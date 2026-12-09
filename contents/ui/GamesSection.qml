@@ -71,7 +71,6 @@ Section {
                 onTapped: gameMenu.openFor(game.modelData, game, false)
             }
             Appear { menu: section.menu; target: game; index: game.index }
-            Ripple { menu: section.menu; anchors.margins: game.padding }
 
             contentItem: Item {
                 Rectangle {

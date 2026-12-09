@@ -86,19 +86,22 @@ PlasmoidItem {
     // colours of the desktop wallpaper, when asked for
     property string wallpaper: ""
     function loadWallpaper() {
-        if (!cfg.wallpaperColors) return
+        if (cfg.accentColor !== 2) return
         run(["wallpaper"], out => wallpaper = out.trim() ? "file://" + out.trim().split("/").map(encodeURIComponent).join("/") : "")
     }
     Connections {
         target: root.cfg
-        function onWallpaperColorsChanged() { root.loadWallpaper() }
+        function onAccentColorChanged() { root.loadWallpaper() }
     }
     Kirigami.ImageColors {
         id: wallColors
-        source: root.cfg.wallpaperColors ? root.wallpaper : ""
+        source: root.cfg.accentColor === 2 ? root.wallpaper : ""
         onSourceChanged: update()
     }
-    readonly property bool hasWallpaperColors: cfg.wallpaperColors && wallpaper !== "" && wallColors.palette.length > 0
+    readonly property bool hasWallpaperColors: cfg.accentColor === 2 && wallpaper !== "" && wallColors.palette.length > 0
+    // our own highlight colour instead of the colour scheme's: white, or the wallpaper's
+    readonly property bool customAccent: cfg.accentColor === 1 || hasWallpaperColors
+    readonly property color accent: cfg.accentColor === 1 ? "#ffffff" : wallColors.highlight
     readonly property color wallpaperAccent: wallColors.highlight
     readonly property color wallpaperTint: wallColors.dominant
 

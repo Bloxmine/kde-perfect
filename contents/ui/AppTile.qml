@@ -53,7 +53,6 @@ PlasmaComponents.ItemDelegate {
     }
 
     Appear { menu: tile.menu; target: tile; index: tile.index }
-    Ripple { menu: tile.menu }
 
     // drag to Pinned, the desktop or a panel
     AppDrag {

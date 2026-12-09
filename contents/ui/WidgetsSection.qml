@@ -196,7 +196,6 @@ Section {
                     border.color: tile.activeFocus ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, 0.16)
                     clip: true
 
-                    Ripple { menu: section.menu }
 
                     Loader {
                         id: content

@@ -30,7 +30,7 @@
     <entry name="markNewApps" type="Bool"><default>true</default></entry>
     <entry name="favoritesPortedToKAstats" type="Bool"><default>true</default></entry>
     <!-- split the sections over a Home and a Games page -->
-    <entry name="usePages" type="Bool"><default>true</default></entry>
+    <entry name="usePages" type="Bool"><default>false</default></entry>
     <entry name="gamesPageSections" type="StringList"><default>gamewidgets,library,games</default></entry>
     <!-- page shown on opening: 0 = the last one, 1 = Home, 2 = Games, 3 = Games when a game controller is connected -->
     <entry name="startPage" type="Int"><default>0</default></entry>
@@ -105,8 +105,8 @@
     <entry name="tileOpacity" type="Int"><default>8</default></entry>
     <!-- widget tiles: 0 = flat, 1 = frosted glass -->
     <entry name="tileStyle" type="Int"><default>1</default></entry>
-    <!-- take the highlight and tint colours from the desktop wallpaper -->
-    <entry name="wallpaperColors" type="Bool"><default>false</default></entry>
+    <!-- highlight colour: 0 = the Plasma colour scheme's, 1 = white, 2 = from the desktop wallpaper (tint too) -->
+    <entry name="accentColor" type="Int"><default>0</default></entry>
     <!-- open, page and tile animations (also off when Plasma's animations are off) -->
     <entry name="animations" type="Bool"><default>true</default></entry>
   </group>

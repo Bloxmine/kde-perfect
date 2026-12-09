@@ -11,7 +11,7 @@ KCM.SimpleKCM {
     property alias cfg_tintOpacity: tintSlider.value
     property alias cfg_tileOpacity: tileSlider.value
     property alias cfg_tileStyle: styleCombo.currentIndex
-    property alias cfg_wallpaperColors: wallBox.checked
+    property alias cfg_accentColor: accentCombo.currentIndex
     property alias cfg_animations: animBox.checked
 
     Kirigami.FormLayout {
@@ -21,16 +21,16 @@ KCM.SimpleKCM {
             text: i18n("The menu uses your Plasma style's popup background, and its blur when the style is translucent (KWin's blur, or Better Blur when installed). A tint can be laid on top.")
         }
         Item { Kirigami.FormData.isSection: true }
-        QQC2.CheckBox {
-            id: wallBox
-            Kirigami.FormData.label: i18n("Colours:")
-            text: i18n("Take the highlight and tint from the wallpaper")
+        QQC2.ComboBox {
+            id: accentCombo
+            Kirigami.FormData.label: i18n("Highlight colour:")
+            model: [i18n("From the colour scheme"), i18n("White"), i18n("From the wallpaper (tint too)")]
         }
         KQControls.ColorButton {
             id: tintButton
             Kirigami.FormData.label: i18n("Tint:")
             showAlphaChannel: false
-            enabled: !wallBox.checked
+            enabled: accentCombo.currentIndex !== 2
         }
         RowLayout {
             Kirigami.FormData.label: i18n("Tint strength:")
@@ -50,7 +50,7 @@ KCM.SimpleKCM {
         QQC2.CheckBox {
             id: animBox
             Kirigami.FormData.label: i18n("Animations:")
-            text: i18n("Slide in on opening, fade in tiles, ripple on tap")
+            text: i18n("Slide in on opening, fade in tiles")
         }
     }
 }

@@ -222,7 +222,6 @@ Section {
             readonly property string appId: folder ? "" : modelData.app.id
             width: grid.cellWidth
             Appear { menu: section.menu; target: tile; index: tile.index }
-            Ripple { menu: section.menu }
             height: grid.cellHeight
             label: folder ? modelData.name : modelData.app.name
             iconSource: folder ? "" : modelData.app.icon

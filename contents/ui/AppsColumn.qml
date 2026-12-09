@@ -43,6 +43,17 @@ FocusScope {
                 acceptedDevices: PointerDevice.TouchScreen
                 onTapped: if (column.menu.cfg.touchKeyboard && !column.menu.systemKeyboard) column.menu.keyboardOpen = true
             }
+            // the Plasma frame draws its focus glow from the theme's own colours; cover it
+            // with the chosen highlight colour
+            Rectangle {
+                visible: column.menu.customAccent && search.activeFocus
+                anchors.fill: parent
+                anchors.margins: -2
+                color: "transparent"
+                radius: Kirigami.Units.cornerRadius + 2
+                border.width: 3
+                border.color: column.menu.accent
+            }
         }
 
         RecentSearches {

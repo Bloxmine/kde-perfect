@@ -303,7 +303,6 @@ Section {
                 scale: card.lit ? 1.0 : 0.97
                 Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration } }
 
-                Ripple { menu: library.menu; color: "white" }
                 Rectangle {   // focus ring
                     anchors.fill: parent
                     color: "transparent"

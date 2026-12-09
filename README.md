@@ -42,12 +42,12 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
   - The bell shows how many notifications came in since you last looked. Click it for the latest ones, Do Not Disturb and Clear All.
   - Click your picture to switch to another user's session or start a new one, or to open your account settings.
 - **Your icon theme:** icons come from your icon theme. The buttons around the menu use your theme's monochrome (symbolic) icons. Where the theme has none, they use those of the theme it builds on (Oxygen, for example, falls back to Breeze), drawn in your Plasma text colour.
-- **Home and Games pages:** your games and game widgets get a page of their own. Switch with the tabs at the top, by swiping sideways on a touch screen, or with Ctrl+Page Up/Down. The menu can open on the page you used last, always on one of them, or on Games when a game controller is connected. Choose which sections go where, or turn pages off.
+- **Home and Games pages (optional):** give your games and game widgets a page of their own. Switch with the tabs at the top, by swiping sideways on a touch screen, or with Ctrl+Page Up/Down. The menu can open on the page you used last, always on one of them, or on Games when a game controller is connected. Turn them on and choose which sections go where under **Configure → General → Pages**.
 - **Your layout:** reorder, hide or collapse sections. Set the menu size, how many items show before *More*, the panel icon, a tint colour and the tile background.
   - **Compact:** only the sections, with search at the top and your account, power and settings along the bottom.
   - **Full screen:** the menu fills the screen, always or on small screens such as the Steam Deck's.
-  - **Wallpaper colours:** take the highlight and tint colour from your desktop wallpaper.
-  - **Frosted or flat** widget tiles, and animations: the menu slides in, tiles fade in one after another, and taps ripple. They follow Plasma's animation speed and can be turned off.
+  - **Highlight colour:** your colour scheme's, white, or taken from your desktop wallpaper (which tints the menu too).
+  - **Frosted or flat** widget tiles, and animations: the menu slides in and tiles fade in one after another. They follow Plasma's animation speed and can be turned off.
 - **Every input:** works with the mouse, touch (long-press for menus), the keyboard and a game controller. See [Keyboard](#keyboard) and [Game controllers](#game-controllers).
   - An on-screen keyboard for the search: press Y on a controller, or tap the search field on a touch screen (unless Plasma's own on-screen keyboard is on).
   - Long-press or middle-click the panel button to open the menu on the Games page. For a keyboard shortcut, click *Add “Game Library” Launcher* in the settings and give it a shortcut such as Meta+G. (Meta on its own opens the menu as usual; Plasma only reports Meta when it is let go, so holding it can't be told apart.)

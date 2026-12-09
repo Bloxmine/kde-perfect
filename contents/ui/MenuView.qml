@@ -32,14 +32,15 @@ FocusScope {
     // the wallpaper's colour for selections and highlights, when asked for. Plasma's theme only
     // hands a changed colour down to the items inside when the menu stops inheriting its own.
     // (the menu's own item keeps the Plasma style's colour to fall back to)
-    Kirigami.Theme.inherit: !menu.hasWallpaperColors
-    Kirigami.Theme.highlightColor: menu.hasWallpaperColors ? menu.wallpaperAccent : menu.Kirigami.Theme.highlightColor
-    Kirigami.Theme.focusColor: menu.hasWallpaperColors ? menu.wallpaperAccent : menu.Kirigami.Theme.focusColor
-    Kirigami.Theme.hoverColor: menu.hasWallpaperColors ? menu.wallpaperAccent : menu.Kirigami.Theme.hoverColor
+    Kirigami.Theme.inherit: !menu.customAccent
+    Kirigami.Theme.highlightColor: menu.customAccent ? menu.accent : menu.Kirigami.Theme.highlightColor
+    Kirigami.Theme.focusColor: menu.customAccent ? menu.accent : menu.Kirigami.Theme.focusColor
+    Kirigami.Theme.hoverColor: menu.customAccent ? menu.accent : menu.Kirigami.Theme.hoverColor
+    // dark text on a white highlight
+    Kirigami.Theme.highlightedTextColor: menu.cfg.accentColor === 1 ? "#1b1e20" : menu.Kirigami.Theme.highlightedTextColor
     // …and the rest as they are
     Kirigami.Theme.textColor: menu.Kirigami.Theme.textColor
     Kirigami.Theme.disabledTextColor: menu.Kirigami.Theme.disabledTextColor
-    Kirigami.Theme.highlightedTextColor: menu.Kirigami.Theme.highlightedTextColor
     Kirigami.Theme.backgroundColor: menu.Kirigami.Theme.backgroundColor
     Kirigami.Theme.alternateBackgroundColor: menu.Kirigami.Theme.alternateBackgroundColor
     Kirigami.Theme.activeTextColor: menu.Kirigami.Theme.activeTextColor
