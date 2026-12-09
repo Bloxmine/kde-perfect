@@ -29,7 +29,10 @@ Section {
         system:   { name: i18n("System monitor"), icon: "utilities-system-monitor", file: "tiles/SystemTile.qml",
                     sizes: [[2,1],[4,1],[2,2],[4,2],[2,3]] },
         notes:    { name: i18n("Note"),           icon: "knotes",             file: "tiles/NotesTile.qml",
-                    sizes: [[2,2],[2,3],[4,2],[4,3],[4,4]] }
+                    sizes: [[2,2],[2,3],[4,2],[4,3],[4,4]] },
+        // without a "key": the game you played last; right-click a game → Add as Widget for one game
+        game:     { name: i18n("Continue playing"), icon: "input-gaming",     file: "tiles/GameTile.qml",
+                    sizes: [[2,1],[2,2],[4,2],[4,3]], spec: true }
     })
 
     // ---- the list in the config, as objects ----------------------------------
@@ -163,7 +166,11 @@ Section {
                         anchors.fill: parent
                         Component.onCompleted: load()
                         function load() {
-                            if (tile.info) setSource(tile.info.file, { menu: section.menu, cols: Qt.binding(() => tile.place.w), rows: Qt.binding(() => tile.place.h) })
+                            if (!tile.info) return
+                            const props = { menu: section.menu, cols: Qt.binding(() => tile.place.w), rows: Qt.binding(() => tile.place.h) }
+                            // tiles with settings of their own get their entry ({type, w, h, key…})
+                            if (tile.info.spec) props.spec = Qt.binding(() => tile.spec)
+                            setSource(tile.info.file, props)
                         }
                         Connections {
                             target: tile

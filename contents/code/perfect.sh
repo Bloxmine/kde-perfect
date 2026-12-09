@@ -11,6 +11,9 @@
 #   perfect.sh symicons NAME... -> NAME<TAB>file for each monochrome icon found: from the
 #                               current icon theme if it has one, else from Breeze
 #   perfect.sh open TARGET  -> open a file, folder, URL or .desktop file
+#   perfect.sh games        -> every game from every launcher as JSON (games.py), or the
+#                               steamgames list when Python isn't there
+#   perfect.sh gamedesktop KEY NAME URL ICON -> write a .desktop file that opens URL; prints its id
 #   perfect.sh lock         -> lock the screen
 #   perfect.sh exists PATH  -> prints 1 when PATH exists, else 0
 #   perfect.sh picture DIR NAME... -> the first DIR/NAME.{jpg,jpeg,png,webp} that exists
@@ -93,8 +96,26 @@ steamdetails)
         printf 'size\t%s\n' "$(kv SizeOnDisk "$m")"
         printf 'lastupdated\t%s\n' "$(kv LastUpdated "$m")"
         printf 'installdir\t%s\n' "$lib/steamapps/common/$(kv installdir "$m")"
+        printf 'library\t%s\n' "$lib"
+        printf 'free\t%s\n' "$(df -B1 --output=avail "$lib" 2>/dev/null | tail -n1 | tr -d ' ')"
+        printf 'state\t%s\n' "$(kv StateFlags "$m")"
+        printf 'todownload\t%s\n' "$(kv BytesToDownload "$m")"
+        printf 'downloaded\t%s\n' "$(kv BytesDownloaded "$m")"
+        # the Proton build that last ran it
+        [[ -f $lib/steamapps/compatdata/$id/version ]] && printf 'protonversion\t%s\n' "$(head -n1 "$lib/steamapps/compatdata/$id/version")"
         break
     done
+    # the compatibility tool chosen for it (or for all games: app "0")
+    if [[ -f $root/config/config.vdf ]]; then
+        awk -v id="$id" '
+            /"CompatToolMapping"/ { inmap = 1; depth = 0; next }
+            inmap && /{/ { depth++; next }
+            inmap && /}/ { if (--depth <= 0) inmap = 0; next }
+            inmap && depth == 1 && /^[[:space:]]*"[0-9]+"[[:space:]]*$/ { gsub(/[^0-9]/, ""); app = $0; next }
+            inmap && depth == 2 && /"name"/ { split($0, f, "\""); if (app == id) want = f[4]; if (app == "0") def = f[4] }
+            END { if (want != "") print "compat\t" want; else if (def != "") print "compat\t" def " (default)" }
+        ' "$root/config/config.vdf"
+    fi
     # play time: the app's block in localconfig.vdf
     if [[ -n $user && -f $user/config/localconfig.vdf ]]; then
         awk -v id="\"$id\"" '
@@ -164,6 +185,25 @@ picture)
             [[ -f $dir/$n.$e ]] && { printf '%s\n' "$dir/$n.$e"; exit 0; }
         done
     done
+    ;;
+games)
+    here=$(dirname "$(readlink -f "$0")")
+    if command -v python3 >/dev/null && python3 "$here/games.py"; then :; else "$0" steamgames; fi
+    ;;
+gamedesktop)
+    key=$1 name=$2 url=$3 icon=$4
+    id="perfectmenu-game-$(printf '%s' "$key" | tr -c 'A-Za-z0-9' '-').desktop"
+    dir=${XDG_DATA_HOME:-$HOME/.local/share}/applications
+    mkdir -p "$dir"
+    {
+        printf '[Desktop Entry]\nType=Application\nName=%s\nComment=Play\nIcon=%s\n' "${name//$'\n'/ }" "$icon"
+        # Exec: quote the URL; a literal % is written %%
+        q=${url//%/%%}; q=${q//\\/\\\\}; q=${q//\"/\\\"}
+        printf 'Exec=xdg-open "%s"\nCategories=Game;\n' "$q"
+        printf 'X-PerfectMenu-Game=%s\n' "$key"
+    } > "$dir/$id"
+    command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1
+    printf '%s\n' "$id"
     ;;
 lock)
     loginctl lock-session 2>/dev/null || qdbus6 org.freedesktop.ScreenSaver /ScreenSaver Lock >/dev/null 2>&1

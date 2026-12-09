@@ -48,8 +48,8 @@ Section {
         activeFocusOnTab: true
         highlightMoveDuration: 0
         onActiveFocusChanged: if (activeFocus && currentIndex < 0) currentIndex = 0
-        Keys.onReturnPressed: if (currentItem) section.menu.playGame(currentItem.modelData.appid)
-        Keys.onEnterPressed: if (currentItem) section.menu.playGame(currentItem.modelData.appid)
+        Keys.onReturnPressed: if (currentItem) section.menu.playGame(currentItem.modelData)
+        Keys.onEnterPressed: if (currentItem) section.menu.playGame(currentItem.modelData)
         Keys.onMenuPressed: if (currentItem) gameMenu.openFor(currentItem.modelData, currentItem, true)
 
         delegate: PlasmaComponents.ItemDelegate {
@@ -64,7 +64,7 @@ Section {
             Accessible.name: modelData.name
             PlasmaComponents.ToolTip.text: modelData.name
             PlasmaComponents.ToolTip.visible: hovered
-            onClicked: section.menu.playGame(modelData.appid)
+            onClicked: section.menu.playGame(modelData)
             onPressAndHold: gameMenu.openFor(modelData, game, true)
             TapHandler {
                 acceptedButtons: Qt.RightButton

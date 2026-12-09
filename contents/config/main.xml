@@ -19,6 +19,9 @@
     <!-- height of the Game Library cards, in grid units -->
     <entry name="libraryCardSize" type="Int"><default>9</default></entry>
     <entry name="recentShown" type="Int"><default>4</default></entry>
+    <!-- Game Library filter: installed, recent, favorites, all, or a store (steam, epic, gog, lutris…) -->
+    <entry name="libraryFilter" type="String"><default>installed</default></entry>
+    <entry name="favoriteGames" type="StringList"><default></default></entry>
     <!-- folders in Pinned: JSON list of {name, apps: [favourite ids]} -->
     <entry name="pinnedFolders" type="String"><default>[]</default></entry>
     <!-- the apps column: 0 = A–Z, 1 = by category -->

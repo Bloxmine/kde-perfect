@@ -228,23 +228,83 @@ PlasmoidItem {
         })
     }
 
-    // ---- Steam games ---------------------------------------------------------
-    property var games: []          // [{appid, name, lastPlayed, cover, hero, logo}], most recently played first
+    // ---- games ---------------------------------------------------------------
+    // Every game from every launcher (see games.py): installed first, most recently played first.
+    // {key, source, name, installed, lastPlayed, playtime, cover, hero, logo, launch, appid,
+    //  update, downloading, progress}
+    property var allGames: []
+    readonly property var games: allGames.filter(g => g.installed)     // what the game sections show by default
     function loadGames() {
-        run(["steamgames"], out => {
-            const list = []
-            for (const line of out.split("\n")) {
-                const f = line.split("\t")
-                if (f.length < 4 || !f[0]) continue
-                const url = p => p ? "file://" + p : ""
-                list.push({ appid: f[0], name: f[1], lastPlayed: Number(f[2]) || 0,
-                            cover: url(f[3]), hero: url(f[4] || ""), logo: url(f[5] || "") })
+        run(["games"], out => {
+            const url = p => !p ? "" : (p.indexOf("/") === 0 ? "file://" + p.split("/").map(encodeURIComponent).join("/") : p)
+            let list = []
+            const text = out.trim()
+            if (text.indexOf("[") === 0) {
+                try { list = JSON.parse(text) } catch (e) { console.warn("perfectmenu: bad game list", e) }
+            } else {
+                // no Python: the shell's Steam-only list (appid, name, lastPlayed, cover, hero, logo)
+                for (const line of text.split("\n")) {
+                    const f = line.split("\t")
+                    if (f.length < 4 || !f[0]) continue
+                    list.push({ key: "steam:" + f[0], source: "steam", appid: f[0], name: f[1], installed: true,
+                                lastPlayed: Number(f[2]) || 0, playtime: -1, cover: f[3], hero: f[4] || "", logo: f[5] || "",
+                                launch: "steam://rungameid/" + f[0] })
+                }
+                list.sort((a, b) => (b.lastPlayed - a.lastPlayed) || a.name.localeCompare(b.name))
             }
-            list.sort((a, b) => (b.lastPlayed - a.lastPlayed) || a.name.localeCompare(b.name))
-            games = list
+            for (const g of list) { g.cover = url(g.cover); g.hero = url(g.hero); g.logo = url(g.logo) }
+            allGames = list
         })
     }
-    function playGame(appid) { openUrl("steam://rungameid/" + appid) }
+    // a game object (or a Steam app id): play it, or install it if it isn't
+    function playGame(g) {
+        if (typeof g !== "object") { openUrl("steam://rungameid/" + g); return }
+        if (g.launch) openUrl(g.launch)
+    }
+    // the launcher a game comes from
+    function openLauncher(source) {
+        const urls = { steam: "steam://open/games", shortcut: "steam://open/games", epic: "heroic://", gog: "heroic://",
+                       amazon: "heroic://", lutris: "lutris:", itch: "itch://library" }
+        if (urls[source]) openUrl(urls[source])
+    }
+    function gameByKey(key) { return allGames.find(g => g.key === key) || null }
+    readonly property var storeNames: ({
+        steam: i18n("Steam"), shortcut: i18n("Non-Steam"), epic: i18n("Epic"), gog: i18n("GOG"),
+        amazon: i18n("Amazon"), lutris: i18n("Lutris"), bottles: i18n("Bottles"), itch: i18n("itch.io")
+    })
+    readonly property var storeIcons: ({
+        steam: "steam", shortcut: "steam", epic: "com.heroicgameslauncher.hgl", gog: "com.heroicgameslauncher.hgl",
+        amazon: "com.heroicgameslauncher.hgl", lutris: "net.lutris.Lutris", bottles: "com.usebottles.bottles", itch: "io.itch.itch"
+    })
+
+    // favourite games (keys), for the library's Favourites filter
+    function isFavoriteGame(key) { return Array.from(cfg.favoriteGames || []).indexOf(key) >= 0 }
+    function setFavoriteGame(key, on) {
+        const l = Array.from(cfg.favoriteGames || []).filter(k => k !== key)
+        if (on) l.push(key)
+        cfg.favoriteGames = l
+    }
+    // a game in Pinned: a small .desktop file that starts it, pinned like any app
+    function pinGame(g) {
+        const icon = g.source === "steam" ? "steam_icon_" + g.appid : (urlToPath(g.cover) || "applications-games")
+        run(["gamedesktop", g.key, g.name, g.launch, icon], out => {
+            const id = out.trim()
+            if (id) pinTimer.pending = id, pinTimer.restart()
+        })
+    }
+    Timer {   // Plasma notices the new .desktop file after a moment
+        id: pinTimer
+        property string pending
+        interval: 1500
+        onTriggered: root.favoritesModel.addFavorite("applications:" + pending)
+    }
+    // add a widget to the grid, e.g. {type: "game", key: "steam:620", w: 2, h: 2}
+    function addWidget(spec) {
+        let list = []
+        try { list = JSON.parse(cfg.widgets || "[]") } catch (e) {}
+        list.push(spec)
+        cfg.widgets = JSON.stringify(list)
+    }
 
     // everything Steam keeps locally about one game (see perfect.sh steamdetails)
     function steamDetails(appid, cb) {

@@ -5,14 +5,39 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import org.kde.kirigami.primitives as KirigamiPrimitives
 
-// The big games row: every installed Steam game as a wide card with its full banner art and
-// logo, most recently played first. Scroll it sideways with the wheel, a swipe, the arrow
-// buttons, or the arrow keys.
+// The big games row: your games from Steam and other launchers as wide cards with their full
+// banner art and logo, most recently played first. Chips narrow it to installed, recently
+// played, favourite, all, or one store's games. Scroll it sideways with the wheel, a swipe,
+// the arrow buttons, or the arrow keys.
 Section {
     id: library
     key: "library"
     title: i18n("Game Library")
-    readonly property var games: menu.games
+    // ---- which games ----------------------------------------------------------------
+    readonly property string filter: menu.cfg.libraryFilter || "installed"
+    readonly property var sources: {
+        const s = []
+        for (const g of menu.allGames) if (s.indexOf(g.source) < 0) s.push(g.source)
+        return s
+    }
+    readonly property var filters: {
+        const f = [{ id: "installed", text: i18n("Installed") }, { id: "recent", text: i18n("Recently played") },
+                   { id: "favorites", text: i18n("Favourites") }, { id: "all", text: i18nc("all games", "All") }]
+        if (sources.length > 1)
+            for (const src of sources) f.push({ id: src, text: menu.storeNames[src] || src })
+        return f
+    }
+    readonly property var games: {
+        const all = menu.allGames
+        const twoWeeks = Date.now() / 1000 - 14 * 86400
+        switch (filter) {
+        case "installed": return all.filter(g => g.installed)
+        case "recent": return all.filter(g => g.lastPlayed > twoWeeks).sort((a, b) => b.lastPlayed - a.lastPlayed)
+        case "favorites": return all.filter(g => menu.isFavoriteGame(g.key))
+        case "all": return all
+        }
+        return all.filter(g => g.source === filter)
+    }
     readonly property real cardHeight: Kirigami.Units.gridUnit * Math.max(6, menu.cfg.libraryCardSize)
     readonly property real cardWidth: Math.round(cardHeight * 16 / 9)
 
@@ -29,7 +54,7 @@ Section {
     // the game whose details are open below the row (null: none)
     property var openGame: null
     function toggleDetails(g) {
-        openGame = openGame && openGame.appid === g.appid ? null : g
+        openGame = openGame && openGame.key === g.key ? null : g
         if (openGame) Qt.callLater(gameDetails.focusPlay)
     }
     Connections {
@@ -62,21 +87,44 @@ Section {
             icon.name: "steam"
             text: i18n("Open Steam")
             display: PlasmaComponents.AbstractButton.IconOnly
+            visible: library.sources.indexOf("steam") >= 0
             PlasmaComponents.ToolTip.text: text
             PlasmaComponents.ToolTip.visible: hovered
             onClicked: library.menu.openUrl("steam://open/games")
         }
     ]
 
+    Flow {
+        id: chips
+        width: parent.width
+        spacing: Kirigami.Units.smallSpacing
+        visible: library.menu.allGames.length > 0
+        Repeater {
+            model: library.filters
+            delegate: Chip {
+                required property var modelData
+                text: modelData.text
+                checkable: true
+                checked: library.filter === modelData.id
+                onClicked: { library.menu.cfg.libraryFilter = modelData.id; list.positionViewAtBeginning() }
+            }
+        }
+    }
+    readonly property real rowTop: chips.visible ? chips.height + Kirigami.Units.largeSpacing : 0
+
     PlasmaComponents.Label {
+        y: library.rowTop
         visible: library.games.length === 0
         width: parent.width
         opacity: 0.7
-        text: i18n("No Steam games found.")
+        text: library.menu.allGames.length === 0 ? i18n("No games found.")
+              : library.filter === "favorites" ? i18n("No favourites yet. Right-click a game and choose “Add to Favourites”.")
+              : i18n("No games here.")
     }
 
     ListView {
         id: list
+        y: library.rowTop
         visible: library.games.length > 0
         width: parent.width
         height: library.cardHeight + Kirigami.Units.smallSpacing * 2
@@ -93,8 +141,8 @@ Section {
         cacheBuffer: library.cardWidth * 2
         onActiveFocusChanged: if (activeFocus && currentIndex < 0) currentIndex = indexAt(contentX + 1, 1)
         // Enter / Space: open the details (Play is focused there); Ctrl+Enter plays right away
-        Keys.onReturnPressed: event => { if (currentItem) (event.modifiers & Qt.ControlModifier) ? library.menu.playGame(currentItem.modelData.appid) : library.toggleDetails(currentItem.modelData) }
-        Keys.onEnterPressed: event => { if (currentItem) (event.modifiers & Qt.ControlModifier) ? library.menu.playGame(currentItem.modelData.appid) : library.toggleDetails(currentItem.modelData) }
+        Keys.onReturnPressed: event => { if (currentItem) (event.modifiers & Qt.ControlModifier) ? library.menu.playGame(currentItem.modelData) : library.toggleDetails(currentItem.modelData) }
+        Keys.onEnterPressed: event => { if (currentItem) (event.modifiers & Qt.ControlModifier) ? library.menu.playGame(currentItem.modelData) : library.toggleDetails(currentItem.modelData) }
         Keys.onSpacePressed: if (currentItem) library.toggleDetails(currentItem.modelData)
         Keys.onDownPressed: event => { if (library.openGame) gameDetails.focusPlay(); else event.accepted = false }
         Keys.onMenuPressed: if (currentItem) gameMenu.openFor(currentItem.modelData, currentItem, true)
@@ -121,7 +169,7 @@ Section {
             required property int index
             width: library.cardWidth
             height: list.height
-            readonly property bool open: !!library.openGame && library.openGame.appid === modelData.appid
+            readonly property bool open: !!library.openGame && library.openGame.key === modelData.key
             readonly property bool lit: hover.hovered || open || (ListView.isCurrentItem && list.activeFocus)
             Accessible.role: Accessible.Button
             Accessible.name: modelData.name
@@ -131,10 +179,10 @@ Section {
             TapHandler {
                 onTapped: (point) => {
                     const p = badge.mapFromItem(card, point.position.x, point.position.y)
-                    if (badge.opacity > 0.5 && badge.contains(p)) library.menu.playGame(card.modelData.appid)
+                    if (badge.opacity > 0.5 && badge.contains(p)) library.menu.playGame(card.modelData)
                     else { list.currentIndex = card.index; library.toggleDetails(card.modelData) }
                 }
-                onDoubleTapped: library.menu.playGame(card.modelData.appid)
+                onDoubleTapped: library.menu.playGame(card.modelData)
                 onLongPressed: gameMenu.openFor(card.modelData, card, true)
             }
             TapHandler {
@@ -205,15 +253,36 @@ Section {
                     maximumLineCount: 2
                     elide: Text.ElideRight
                 }
-                RowLayout {
+                // not installed: dimmed
+                Rectangle {
+                    anchors.fill: parent
+                    visible: !card.modelData.installed
+                    color: Qt.rgba(0.05, 0.05, 0.07, 0.55)
+                }
+                // (anchors, not a layout: layouts don't arrange items inside the hidden layer)
+                Item {
                     id: info
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     anchors.margins: Kirigami.Units.largeSpacing
+                    height: infoLabel.implicitHeight
+                    Kirigami.Icon {
+                        id: storeIcon
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: library.sources.length > 1
+                        source: library.menu.storeIcons[card.modelData.source] || "applications-games"
+                        // not `visible`: inside the hidden layer that always reads false
+                        width: library.sources.length > 1 ? Kirigami.Units.iconSizes.small : 0
+                        height: width
+                    }
                     PlasmaComponents.Label {
-                        Layout.fillWidth: true
-                        text: library.lastPlayedText(card.modelData.lastPlayed)
+                        id: infoLabel
+                        anchors.left: storeIcon.right
+                        anchors.leftMargin: storeIcon.width > 0 ? Kirigami.Units.smallSpacing : 0
+                        anchors.right: parent.right
+                        text: card.modelData.installed ? library.lastPlayedText(card.modelData.lastPlayed) : i18n("Not installed")
                         color: "white"
                         opacity: 0.85
                         font: Kirigami.Theme.smallFont
@@ -240,6 +309,27 @@ Section {
                     border.width: card.open || (card.ListView.isCurrentItem && list.activeFocus) ? 3 : 0
                     border.color: Kirigami.Theme.highlightColor
                 }
+                // update waiting or downloading
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.margins: Kirigami.Units.largeSpacing
+                    visible: card.modelData.installed && (card.modelData.update || card.modelData.downloading)
+                    implicitWidth: pill.implicitWidth + Kirigami.Units.largeSpacing * 2
+                    implicitHeight: pill.implicitHeight + Kirigami.Units.smallSpacing * 2
+                    radius: height / 2
+                    color: Qt.rgba(0, 0, 0, 0.65)
+                    PlasmaComponents.Label {
+                        id: pill
+                        anchors.centerIn: parent
+                        color: "white"
+                        font: Kirigami.Theme.smallFont
+                        text: card.modelData.downloading
+                              ? (card.modelData.progress >= 0 ? i18n("Downloading %1%", Math.round(card.modelData.progress * 100)) : i18n("Downloading"))
+                              : card.modelData.progress >= 0 ? i18n("Update paused at %1%", Math.round(card.modelData.progress * 100))
+                              : i18n("Update waiting")
+                    }
+                }
                 // play badge on hover / focus; drawn on top of the card, not inside its layer
                 Rectangle {
                     id: badge
@@ -258,14 +348,14 @@ Section {
                         spacing: Kirigami.Units.smallSpacing
                         Kirigami.Icon {
                             // the theme's monochrome play arrow (a full-colour icon drawn as a mask is just a blob)
-                            source: library.menu.sym("media-playback-start-symbolic")
+                            source: library.menu.sym(card.modelData.installed ? "media-playback-start-symbolic" : "folder-download-symbolic")
                             implicitWidth: Kirigami.Units.iconSizes.small
                             implicitHeight: implicitWidth
                             color: Kirigami.Theme.highlightedTextColor
                             isMask: true
                         }
                         PlasmaComponents.Label {
-                            text: i18n("Play")
+                            text: card.modelData.installed ? i18n("Play") : i18n("Install")
                             color: Kirigami.Theme.highlightedTextColor
                             font.weight: Font.DemiBold
                         }
@@ -277,7 +367,7 @@ Section {
 
     // details of the clicked game, sliding open under the row
     Item {
-        y: list.visible ? list.height + Kirigami.Units.largeSpacing : 0
+        y: library.rowTop + (list.visible ? list.height + Kirigami.Units.largeSpacing : Kirigami.Units.gridUnit * 2)
         width: parent.width
         height: library.openGame ? gameDetails.implicitHeight : 0
         visible: height > 0

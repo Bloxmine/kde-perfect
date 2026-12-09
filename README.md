@@ -25,9 +25,13 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
   - Rows are half a tile tall, so a widget can be as small as 1 tile wide and ½ tall.
   - Widgets fill the first gap they fit, so small ones tuck in beside big ones.
   - Click **+** to add a widget. Right-click a widget to resize, move or remove it.
-- **Game Library:** your installed Steam games as large cards with full banner art and logos, most recently played first.
+- **Game Library:** your games as large cards with full banner art and logos, most recently played first.
+  - From Steam, non-Steam games you added to Steam, Heroic (Epic, GOG, Amazon), Lutris, Bottles and itch.
+  - Chips filter it: installed, recently played, favourites, all, or one store. Steam games you own but haven't installed show greyed out, with *Install*.
+  - Cards show when an update is waiting or downloading.
   - Scroll the row sideways with the mouse wheel, a swipe, the arrow buttons or the arrow keys.
-  - Click a game to open its details: title, developer, description, play time, last played, achievements, size on disk, its art and your own screenshots.
+  - Click a game to open its details: title, developer, description, play time, last played, achievements, size on disk, its art and your own screenshots. For Steam games it also shows which drive it's on and the space left there, the Proton version, and update progress, with a *Verify Game Files* button.
+  - Right-click a game to add it to your favourites, pin it to the menu, or add it as a widget.
   - Play it from there, or double-click a card (or click its Play badge) to start it straight away.
   - Custom artwork you set in Steam is used when there is some.
 - **Games:** a compact grid of Steam covers, if you prefer that instead of, or as well as, the Game Library.
@@ -51,6 +55,7 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
 | Battery | 1×½, 2×½, 1×1, 2×1 | Charge, charging, time left, health. |
 | System monitor | 2×½ up to 4×1 | CPU, memory, temperature, GPU, disk and download speed, from Plasma's system sensors. |
 | Note | 2×1 up to 4×2 | A sticky note, saved as you type. |
+| Continue playing | 2×½, 2×1, 4×1, 4×1½ | The game you played last, with time played lately and Play. Right-click any game → *Add as Widget* for a tile of that game. |
 
 Set the weather location under **Configure → Widgets → Find a place**, or right-click the weather widget and choose *Set Location…*.
 
@@ -73,6 +78,7 @@ Plasma's weather providers give days, not hours. Tick **Configure → Widgets �
 - KDE Plasma 6.0 or newer
 - `bash` and `kioclient`. A normal Plasma desktop already has these.
 - Steam is optional. Without it the game sections stay empty and you can hide them.
+- Python 3 finds games from other launchers and Steam games you haven't installed. Without it, only installed Steam games show.
 
 ## Install
 

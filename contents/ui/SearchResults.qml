@@ -60,7 +60,7 @@ FocusScope {
         }
         return out
     }
-    readonly property var games: menu.cfg.searchGames ? S.gameMatches(query, menu.games, 6) : []
+    readonly property var games: menu.cfg.searchGames ? S.gameMatches(query, menu.allGames, 6) : []
     property bool foundApps: false     // the plugins found apps: then it isn't a typo
     readonly property var closeApps: menu.cfg.searchFuzzy && !foundApps ? S.closeApps(query, menu.appList, 3) : []
 
@@ -133,7 +133,7 @@ FocusScope {
         else if (a.kind === "gamemode") menu.openTarget("/usr/share/applications/steamos-gamemode.desktop")
     }
     function openApp(a) { menu.rememberSearch(query); menu.trigger(menu.allAppsModel, a.row) }
-    function playGame(g) { menu.rememberSearch(query); menu.playGame(g.appid) }
+    function playGame(g) { menu.rememberSearch(query); menu.playGame(g) }
 
     onActiveFocusChanged: if (activeFocus) { list.forceActiveFocus(); if (list.currentIndex < 0) list.currentIndex = 0 }
 
@@ -346,7 +346,8 @@ FocusScope {
                             width: Kirigami.Units.gridUnit * 4.5
                             padding: Kirigami.Units.smallSpacing
                             onClicked: results.playGame(modelData)
-                            Accessible.name: i18n("Play %1", modelData.name)
+                            Accessible.name: modelData.installed ? i18n("Play %1", modelData.name) : i18n("Install %1", modelData.name)
+                            opacity: modelData.installed ? 1 : 0.6
                             PlasmaComponents.ToolTip.text: Accessible.name
                             PlasmaComponents.ToolTip.visible: hovered
                             PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
