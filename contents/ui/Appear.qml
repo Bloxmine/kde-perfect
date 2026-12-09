@@ -22,7 +22,7 @@ QtObject {
     readonly property SequentialAnimation run: SequentialAnimation {
         PropertyAction { target: appear.target; property: "opacity"; value: 0 }
         PropertyAction { target: appear.shift; property: "y"; value: Kirigami.Units.gridUnit * 0.6 }
-        PauseAnimation { duration: Math.min(appear.index, 15) * 25 }
+        PauseAnimation { duration: Math.max(0, Math.min(appear.index, 15)) * 25 }
         ParallelAnimation {
             NumberAnimation { target: appear.target; property: "opacity"; to: 1; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
             NumberAnimation { target: appear.shift; property: "y"; to: 0; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
