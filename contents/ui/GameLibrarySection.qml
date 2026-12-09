@@ -219,33 +219,6 @@ Section {
                         font: Kirigami.Theme.smallFont
                         elide: Text.ElideRight
                     }
-                    // play badge on hover / focus
-                    Rectangle {
-                        id: badge
-                        implicitWidth: playRow.implicitWidth + Kirigami.Units.largeSpacing * 2
-                        implicitHeight: playRow.implicitHeight + Kirigami.Units.smallSpacing * 2
-                        radius: height / 2
-                        color: Kirigami.Theme.highlightColor
-                        opacity: card.lit ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
-                        RowLayout {
-                            id: playRow
-                            anchors.centerIn: parent
-                            spacing: Kirigami.Units.smallSpacing
-                            Kirigami.Icon {
-                                source: "media-playback-start"
-                                implicitWidth: Kirigami.Units.iconSizes.small
-                                implicitHeight: implicitWidth
-                                color: Kirigami.Theme.highlightedTextColor
-                                isMask: true
-                            }
-                            PlasmaComponents.Label {
-                                text: i18n("Play")
-                                color: Kirigami.Theme.highlightedTextColor
-                                font.weight: Font.DemiBold
-                            }
-                        }
-                    }
                 }
             }
             // the card, corners rounded
@@ -266,6 +239,36 @@ Section {
                     radius: Kirigami.Units.cornerRadius * 2
                     border.width: card.open || (card.ListView.isCurrentItem && list.activeFocus) ? 3 : 0
                     border.color: Kirigami.Theme.highlightColor
+                }
+                // play badge on hover / focus; drawn on top of the card, not inside its layer
+                Rectangle {
+                    id: badge
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.margins: Kirigami.Units.largeSpacing
+                    implicitWidth: playRow.implicitWidth + Kirigami.Units.largeSpacing * 2
+                    implicitHeight: playRow.implicitHeight + Kirigami.Units.smallSpacing * 2
+                    radius: height / 2
+                    color: Kirigami.Theme.highlightColor
+                    opacity: card.lit ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+                    RowLayout {
+                        id: playRow
+                        anchors.centerIn: parent
+                        spacing: Kirigami.Units.smallSpacing
+                        Kirigami.Icon {
+                            source: "media-playback-start"
+                            implicitWidth: Kirigami.Units.iconSizes.small
+                            implicitHeight: implicitWidth
+                            color: Kirigami.Theme.highlightedTextColor
+                            isMask: true
+                        }
+                        PlasmaComponents.Label {
+                            text: i18n("Play")
+                            color: Kirigami.Theme.highlightedTextColor
+                            font.weight: Font.DemiBold
+                        }
+                    }
                 }
             }
         }
