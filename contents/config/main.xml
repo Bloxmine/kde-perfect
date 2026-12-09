@@ -34,6 +34,12 @@
     <entry name="weatherPlace" type="String"><default></default></entry>
     <!-- 0 = Celsius, 1 = Fahrenheit -->
     <entry name="temperatureUnit" type="Int"><default>0</default></entry>
+    <!-- behind the weather: 0 = a hint of colour, 1 = animated sky, 2 = pictures from weatherPhotoFolder -->
+    <entry name="weatherBackground" type="Int"><default>1</default></entry>
+    <!-- pictures named after the weather: clear-day.jpg, rain-night.png, fog.webp, … -->
+    <entry name="weatherPhotoFolder" type="String"><default></default></entry>
+    <!-- hourly forecast and rain in the next hour from open-meteo.com (sends the place's coordinates) -->
+    <entry name="weatherOnline" type="Bool"><default>false</default></entry>
     <entry name="toggles" type="StringList"><default>wifi,bluetooth,dnd,nightlight,powerprofile,airplane</default></entry>
     <entry name="clockSeconds" type="Bool"><default>false</default></entry>
     <!-- text of the Note widget -->

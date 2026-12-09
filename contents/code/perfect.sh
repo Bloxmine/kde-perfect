@@ -12,6 +12,7 @@
 #                               current icon theme if it has one, else from Breeze
 #   perfect.sh open TARGET  -> open a file, folder, URL or .desktop file
 #   perfect.sh exists PATH  -> prints 1 when PATH exists, else 0
+#   perfect.sh picture DIR NAME... -> the first DIR/NAME.{jpg,jpeg,png,webp} that exists
 
 set -u
 cmd=${1:-}; shift || true
@@ -153,6 +154,15 @@ symicons)
     ;;
 exists)
     [[ -e $1 ]] && echo 1 || echo 0
+    ;;
+picture)
+    dir=${1/#\~/$HOME}; shift
+    [[ -d $dir ]] || exit 0
+    for n in "$@"; do
+        for e in jpg jpeg png webp JPG JPEG PNG WEBP; do
+            [[ -f $dir/$n.$e ]] && { printf '%s\n' "$dir/$n.$e"; exit 0; }
+        done
+    done
     ;;
 open)
     setsid -f kioclient exec "$1" >/dev/null 2>&1

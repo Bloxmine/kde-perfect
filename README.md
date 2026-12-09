@@ -31,7 +31,7 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
 
 | Widget | Sizes (wide × tall, in tiles) | Notes |
 |---|---|---|
-| Weather | 1×½, 2×½, 1×1, 2×1, 4×1, 4×1½ | Plasma's weather providers. 4 wide adds a forecast. |
+| Weather | 1×½, 2×½, 1×1, 2×1, 4×1, 4×1½, 4×2 | Plasma's weather providers, on an animated sky. 4 wide adds the forecast; 4×1½ and up add feels-like, wind, humidity, sunrise and sunset. |
 | Clock | 1×½, 2×½, 2×1 | Right-click for *Show Seconds*. |
 | Calendar | 2×1½, 2×2, 4×2, 4×2½ | Plasma's month view. Click the title for years. |
 | Media | 2×½, 2×1, 4×½, 4×1 | Any MPRIS player (Spotify, browsers, Elisa…). Click the art to raise the player. |
@@ -41,6 +41,20 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
 | Note | 2×1 up to 4×2 | A sticky note, saved as you type. |
 
 Set the weather location under **Configure → Widgets → Find a place**, or right-click the weather widget and choose *Set Location…*.
+
+#### Weather background
+
+Behind the weather is one of these, chosen under **Configure → Widgets → Background** (or with *Animated Sky* and *Pictures from Folder* in the widget's right-click menu):
+
+- **Animated sky** (default): sun, moon and stars, drifting clouds, rain, snow, fog and lightning, for day, dawn, dusk and night. It only moves while the menu is open, and stays still when Plasma's animations are turned off.
+- **Pictures from a folder:** your own pictures, named after the weather: `clear`, `partly-cloudy`, `cloudy`, `rain`, `storm`, `snow`, `sleet` or `fog`, optionally followed by `-day`, `-night`, `-dawn` or `-dusk`. For example `rain-night.jpg` or `clear-dusk.png`. The widget uses the closest match, then `night`, `day` and `default`. With no match it shows the animated sky. JPEG, PNG and WebP work.
+- **A hint of colour**, as before.
+
+Sunrise, sunset and feels-like are worked out on your computer from the provider's data.
+
+#### Hourly forecast (optional)
+
+Plasma's weather providers give days, not hours. Tick **Configure → Widgets → Hourly forecast** to get the next hours from [Open-Meteo](https://open-meteo.com). You also get a note when rain or snow is coming within the hour, such as *Rain in about 20 min*. This sends the place's position, rounded to about 1 km, to open-meteo.com about every 30 minutes while the menu is open. It is off by default.
 
 ## Requirements
 
@@ -95,12 +109,12 @@ The menu is a QML Plasma widget (plasmoid). It uses the same app, favourites, se
 
 The widgets use the same back ends as Plasma's own applets:
 
-- the weather engine for weather
+- the weather engine for weather, and Open-Meteo for the hourly forecast if you turn it on
 - MPRIS for media
 - NetworkManager and BlueZ for Wi-Fi, Bluetooth and airplane mode
 - Plasma's notification, Night Light and power profile services for the other toggles
 
-A small shell helper (`contents/code/perfect.sh`) reads what QML can't read on its own. It finds Steam's library folders, app manifests, cached art, play time from `localconfig.vdf` and Steam's cached store data (description, developers, achievements). Nothing is sent anywhere. Achievement icons are loaded from Steam's servers, like in the Steam client.
+A small shell helper (`contents/code/perfect.sh`) reads what QML can't read on its own. It finds Steam's library folders, app manifests, cached art, play time from `localconfig.vdf` and Steam's cached store data (description, developers, achievements). It also finds weather pictures. Nothing is sent anywhere, apart from the optional hourly forecast. Achievement icons are loaded from Steam's servers, like in the Steam client.
 
 ## Plans
 

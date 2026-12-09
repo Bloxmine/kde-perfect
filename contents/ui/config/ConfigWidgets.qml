@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
+import QtQuick.Dialogs as QtDialogs
 
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
@@ -14,6 +15,9 @@ KCM.SimpleKCM {
     property alias cfg_temperatureUnit: unitCombo.currentIndex
     property var cfg_toggles: []
     property alias cfg_clockSeconds: secondsBox.checked
+    property alias cfg_weatherBackground: backgroundCombo.currentIndex
+    property alias cfg_weatherPhotoFolder: folderField.text
+    property alias cfg_weatherOnline: onlineBox.checked
     property string cfg_widgets      // kept as is; widgets are added and sized in the menu itself
 
     // ---- weather place search: ask every provider, list what they find --------
@@ -60,6 +64,15 @@ KCM.SimpleKCM {
         const ids = Object.keys(providers)
         pending = ids.length
         for (const id of ids) weather.connectSource(id + "|validate|" + text)
+    }
+
+    QtDialogs.FolderDialog {
+        id: folderDialog
+        title: i18n("Folder with weather pictures")
+        onAccepted: {
+            const s = String(selectedFolder).replace(/^file:\/\//, "")
+            try { folderField.text = decodeURIComponent(s) } catch (e) { folderField.text = s }
+        }
     }
 
     // ---- toggles --------------------------------------------------------------
@@ -147,6 +160,47 @@ KCM.SimpleKCM {
             id: unitCombo
             Kirigami.FormData.label: i18n("Temperature:")
             model: [i18n("Celsius (°C)"), i18n("Fahrenheit (°F)")]
+        }
+        QQC2.ComboBox {
+            id: backgroundCombo
+            Kirigami.FormData.label: i18n("Background:")
+            model: [i18n("A hint of colour"), i18n("Animated sky"), i18n("Pictures from a folder")]
+        }
+        RowLayout {
+            Kirigami.FormData.label: i18n("Picture folder:")
+            enabled: backgroundCombo.currentIndex === 2
+            QQC2.TextField {
+                id: folderField
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 14
+                placeholderText: i18n("~/Pictures/Weather")
+            }
+            QQC2.Button {
+                icon.name: "document-open-folder"
+                onClicked: folderDialog.open()
+                Accessible.name: i18n("Choose folder")
+                QQC2.ToolTip.text: Accessible.name
+                QQC2.ToolTip.visible: hovered
+            }
+        }
+        QQC2.Label {
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 26
+            visible: backgroundCombo.currentIndex === 2
+            wrapMode: Text.Wrap
+            font: Kirigami.Theme.smallFont
+            opacity: 0.8
+            text: i18n("Name pictures after the weather: clear, partly-cloudy, cloudy, rain, storm, snow, sleet or fog, optionally followed by -day, -night, -dawn or -dusk (for example rain-night.jpg). default.jpg is used when nothing else fits; with no picture at all the animated sky is shown.")
+        }
+        QQC2.CheckBox {
+            id: onlineBox
+            Kirigami.FormData.label: i18n("Hourly forecast:")
+            text: i18n("Get it from open-meteo.com")
+        }
+        QQC2.Label {
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 26
+            wrapMode: Text.Wrap
+            font: Kirigami.Theme.smallFont
+            opacity: 0.8
+            text: i18n("Adds the next hours and a note when rain is coming within the hour. This sends the place's rough position (about 1 km) to open-meteo.com about every 30 minutes while the menu is open. Sunrise, sunset and feels-like work without it.")
         }
 
         Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Quick toggles") }

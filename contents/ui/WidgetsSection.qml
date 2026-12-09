@@ -15,7 +15,7 @@ Section {
     // type → name, icon and the sizes it supports ([columns, half-rows])
     readonly property var registry: ({
         weather:  { name: i18n("Weather"),        icon: "weather-few-clouds", file: "tiles/WeatherTile.qml",
-                    sizes: [[1,1],[2,1],[1,2],[2,2],[4,2],[4,3]] },
+                    sizes: [[1,1],[2,1],[1,2],[2,2],[4,2],[4,3],[4,4]] },
         clock:    { name: i18n("Clock"),          icon: "clock",              file: "tiles/ClockTile.qml",
                     sizes: [[1,1],[2,1],[2,2]] },
         calendar: { name: i18n("Calendar"),       icon: "view-calendar",      file: "tiles/CalendarTile.qml",
@@ -249,6 +249,29 @@ Section {
             checkable: true
             checked: section.menu.cfg.temperatureUnit === 1
             onTriggered: section.menu.cfg.temperatureUnit = section.menu.cfg.temperatureUnit === 1 ? 0 : 1
+        }
+        PlasmaComponents.MenuItem {
+            visible: tileMenu.spec.type === "weather"
+            height: visible ? implicitHeight : 0
+            text: i18n("Animated Sky")
+            checkable: true
+            checked: section.menu.cfg.weatherBackground === 1
+            onTriggered: section.menu.cfg.weatherBackground = section.menu.cfg.weatherBackground === 1 ? 0 : 1
+        }
+        PlasmaComponents.MenuItem {
+            visible: tileMenu.spec.type === "weather"
+            height: visible ? implicitHeight : 0
+            text: i18n("Pictures from Folder")
+            checkable: true
+            checked: section.menu.cfg.weatherBackground === 2
+            onTriggered: {
+                if (section.menu.cfg.weatherBackground === 2) {
+                    section.menu.cfg.weatherBackground = 1
+                } else {
+                    section.menu.cfg.weatherBackground = 2
+                    if (!section.menu.cfg.weatherPhotoFolder) section.menu.configureWidgets()
+                }
+            }
         }
         PlasmaComponents.MenuItem {
             visible: tileMenu.spec.type === "toggles"
