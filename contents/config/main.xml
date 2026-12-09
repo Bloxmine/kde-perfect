@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="icon" type="String"><default>start-here-kde-symbolic</default></entry>
+    <!-- popup size in grid units -->
+    <entry name="popupWidth" type="Int"><default>54</default></entry>
+    <entry name="popupHeight" type="Int"><default>38</default></entry>
+    <entry name="showAppsColumn" type="Bool"><default>true</default></entry>
+    <!-- right-hand sections, in order: widgets, pinned, library (big game cards), games (cover grid), recent -->
+    <entry name="sectionOrder" type="StringList"><default>widgets,pinned,library,games,recent</default></entry>
+    <entry name="hiddenSections" type="StringList"><default></default></entry>
+    <entry name="collapsedSections" type="StringList"><default></default></entry>
+    <entry name="pinnedColumns" type="Int"><default>6</default></entry>
+    <entry name="pinnedRows" type="Int"><default>2</default></entry>
+    <entry name="gamesShown" type="Int"><default>6</default></entry>
+    <!-- height of the Game Library cards, in grid units -->
+    <entry name="libraryCardSize" type="Int"><default>9</default></entry>
+    <entry name="recentShown" type="Int"><default>4</default></entry>
+    <entry name="favoritesPortedToKAstats" type="Bool"><default>true</default></entry>
+  </group>
+  <group name="Search">
+    <!-- KRunner plugin ids; empty = Plasma's default set -->
+    <entry name="searchRunners" type="StringList"><default></default></entry>
+  </group>
+  <group name="Widgets">
+    <!-- JSON list of {type, w, h}; w in columns, h in half-tile rows -->
+    <entry name="widgets" type="String"><default>[{"type":"media","w":2,"h":2},{"type":"weather","w":2,"h":2},{"type":"clock","w":2,"h":1},{"type":"toggles","w":2,"h":1}]</default></entry>
+    <entry name="widgetColumns" type="Int"><default>4</default></entry>
+    <!-- Plasma weather engine source, e.g. bbcukmet|weather|Amsterdam, Netherlands, NL|2759794 -->
+    <entry name="weatherSource" type="String"><default></default></entry>
+    <entry name="weatherPlace" type="String"><default></default></entry>
+    <!-- 0 = Celsius, 1 = Fahrenheit -->
+    <entry name="temperatureUnit" type="Int"><default>0</default></entry>
+    <entry name="toggles" type="StringList"><default>wifi,bluetooth,dnd,nightlight,powerprofile,airplane</default></entry>
+    <entry name="clockSeconds" type="Bool"><default>false</default></entry>
+  </group>
+  <group name="Appearance">
+    <entry name="tintColor" type="Color"><default>#0b1530</default></entry>
+    <!-- 0 = no tint, the Plasma style's popup background only -->
+    <entry name="tintOpacity" type="Int"><default>0</default></entry>
+    <entry name="tileOpacity" type="Int"><default>8</default></entry>
+  </group>
+  <group name="Development">
+    <!-- when set, the menu saves a picture of itself there after loading (for testing) -->
+    <entry name="debugGrabPath" type="String"><default></default></entry>
+    <!-- when set, the menu starts with this search typed in (for testing) -->
+    <entry name="debugSearch" type="String"><default></default></entry>
+  </group>
+</kcfg>

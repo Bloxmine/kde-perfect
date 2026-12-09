@@ -1,0 +1,109 @@
+# Perfect Menu
+
+A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Steam games, recent files and small widgets.
+
+![Perfect Menu with widgets, pinned apps and the Game Library](docs/screenshot.png)
+
+## Features
+
+- **Search everything:** type anywhere in the menu to search apps, files, settings, the calculator, unit conversion, web shortcuts and more. It uses Plasma's own search plugins, and you choose which ones in the settings.
+- **All apps:** an A–Z list of every app on the left.
+- **Pinned:** your favourite apps in a grid. These are your Plasma favourites, so they start out the same as Kickoff's. Right-click any app to pin or unpin it. Drag a pinned app, or press Ctrl+arrow keys, to move it.
+- **Widgets:** weather, clock, calendar, media player and quick toggles, laid out on a tile grid.
+  - Rows are half a tile tall, so a widget can be as small as 1 tile wide and ½ tall.
+  - Widgets fill the first gap they fit, so small ones tuck in beside big ones.
+  - Click **+** to add a widget. Right-click a widget to resize, move or remove it.
+- **Game Library:** your installed Steam games as large cards with full banner art and logos, most recently played first.
+  - Scroll the row sideways with the mouse wheel, a swipe, the arrow buttons or the arrow keys.
+  - Click a game to open its details: title, developer, description, play time, last played, achievements, size on disk, its art and your own screenshots.
+  - Play it from there, or double-click a card (or click its Play badge) to start it straight away.
+  - Custom artwork you set in Steam is used when there is some.
+- **Games:** a compact grid of Steam covers, if you prefer that instead of, or as well as, the Game Library.
+- **Recent:** recently opened files.
+- **Places and power:** a narrow strip on the left with your folders, your account, System Settings, and a power menu.
+  - The power menu has lock, log out, sleep, restart and shut down.
+  - On a Steam Deck or SteamOS-style system it also has *Switch to Game Mode*.
+- **Your layout:** reorder, hide or collapse sections. Set the menu size, how many items show before *More*, the panel icon, a tint colour and the tile background.
+- **Every input:** works with the mouse, touch (long-press for menus), the keyboard and, through Steam Input's desktop layout, a gamepad. See [Keyboard](#keyboard).
+
+### Widgets
+
+| Widget | Sizes (wide × tall, in tiles) | Notes |
+|---|---|---|
+| Weather | 1×½, 2×½, 1×1, 2×1, 4×1, 4×1½ | Plasma's weather providers. 4 wide adds a forecast. |
+| Clock | 1×½, 2×½, 2×1 | Optional seconds. |
+| Calendar | 2×1½, 2×2, 4×2, 4×2½ | Plasma's month view. Click the title for years. |
+| Media | 2×½, 2×1, 4×½, 4×1 | Any MPRIS player (Spotify, browsers, Elisa…). Click the art to raise the player. |
+| Quick toggles | 1×½ up to 4×1 | Wi-Fi, Bluetooth, Do Not Disturb, Night Light, power profile, airplane mode. Each toggle takes 1×½. |
+
+Set the weather location under **Configure → Widgets → Find a place**.
+
+## Requirements
+
+- KDE Plasma 6.0 or newer
+- `bash` and `kioclient`. A normal Plasma desktop already has these.
+- Steam is optional. Without it the game sections stay empty and you can hide them.
+
+## Install
+
+```sh
+git clone https://github.com/Bloxmine/kde-perfect.git
+cd kde-perfect
+./install.sh
+```
+
+Then right-click your panel and choose **Add or Manage Widgets…**, and drag **Perfect Menu** onto the panel. To use it in place of Kickoff, right-click Kickoff and choose **Show Alternatives…**.
+
+To update, pull the latest version, run `./install.sh` again, and restart Plasma:
+
+```sh
+git pull
+./install.sh
+systemctl --user restart plasma-plasmashell
+```
+
+To uninstall:
+
+```sh
+kpackagetool6 -t Plasma/Applet -r io.github.bloxmine.perfectmenu
+```
+
+## Keyboard
+
+| Key | Does |
+|---|---|
+| Meta (Super) | Opens the menu once it has a shortcut: right-click it → *Configure Perfect Menu…* → *Keyboard Shortcuts*, and give it Alt+F1 (take it off Kickoff first) |
+| Typing | Searches |
+| Enter | Opens the first result, or the selected item |
+| ↑ ↓ ← → | Move around lists and grids. From the search field, ↓ enters the results |
+| Tab | Moves between sections |
+| Menu key | Opens the right-click menu of the selected item |
+| Ctrl + arrows | Moves a pinned app or widget |
+| Delete | Removes the selected widget |
+| Enter / Space on a game card | Opens the game's details (Play is selected). Ctrl+Enter plays right away |
+| Esc | Closes game details, clears the search, then closes the menu |
+
+On a Steam Deck in desktop mode, Steam Input's default desktop layout maps the sticks and buttons to the mouse and keys above.
+
+## How it works
+
+The menu is a QML Plasma widget (plasmoid). It uses the same app, favourites, search and session models as Kickoff, so it behaves like a built-in launcher.
+
+The widgets use the same back ends as Plasma's own applets:
+
+- the weather engine for weather
+- MPRIS for media
+- NetworkManager and BlueZ for Wi-Fi, Bluetooth and airplane mode
+- Plasma's notification, Night Light and power profile services for the other toggles
+
+A small shell helper (`contents/code/perfect.sh`) reads what QML can't read on its own. It finds Steam's library folders, app manifests, cached art, play time from `localconfig.vdf` and Steam's cached store data (description, developers, achievements). Nothing is sent anywhere. Achievement icons are loaded from Steam's servers, like in the Steam client.
+
+## Plans
+
+- Real Plasma widgets inside the widget grid, alongside the built-in ones
+- Drag-and-drop to reorder widgets
+- Other game launchers (Heroic, Lutris)
+
+## License
+
+GPL-2.0-or-later. See [LICENSE](LICENSE).

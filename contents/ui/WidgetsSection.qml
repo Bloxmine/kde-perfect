@@ -1,0 +1,246 @@
+import QtQuick
+import QtQuick.Layouts
+
+import org.kde.plasma.components as PlasmaComponents
+import org.kde.kirigami as Kirigami
+
+// The widget grid. Columns are square tiles; rows are HALF a tile tall, so a widget can be
+// 1 wide × ½ tall, 2 × 1, 4 × 1½ … Widgets are packed in order, each into the first gap
+// it fits (like Windows' live tiles), so small ones fill holes left by bigger ones.
+Section {
+    id: section
+    key: "widgets"
+    title: i18n("Widgets")
+
+    // type → name, icon and the sizes it supports ([columns, half-rows])
+    readonly property var registry: ({
+        weather:  { name: i18n("Weather"),        icon: "weather-few-clouds", file: "tiles/WeatherTile.qml",
+                    sizes: [[1,1],[2,1],[1,2],[2,2],[4,2],[4,3]] },
+        clock:    { name: i18n("Clock"),          icon: "clock",              file: "tiles/ClockTile.qml",
+                    sizes: [[1,1],[2,1],[2,2]] },
+        calendar: { name: i18n("Calendar"),       icon: "view-calendar",      file: "tiles/CalendarTile.qml",
+                    sizes: [[2,3],[2,4],[4,4],[4,5]] },
+        media:    { name: i18n("Media player"),   icon: "media-playback-start", file: "tiles/MediaTile.qml",
+                    sizes: [[2,1],[2,2],[4,1],[4,2]] },
+        toggles:  { name: i18n("Quick toggles"),  icon: "configure-toolbars", file: "tiles/TogglesTile.qml",
+                    sizes: [[1,1],[2,1],[4,1],[2,2],[4,2],[2,3]] }
+    })
+
+    // ---- the list in the config, as objects ----------------------------------
+    readonly property var widgets: {
+        try {
+            const list = JSON.parse(menu.cfg.widgets || "[]")
+            return Array.isArray(list) ? list.filter(w => w && registry[w.type]) : []
+        } catch (e) { return [] }
+    }
+    function save(list) { menu.cfg.widgets = JSON.stringify(list) }
+    function addWidget(type) {
+        const s = registry[type].sizes
+        const size = s.find(x => x[0] === 2 && x[1] === 2) || s[0]
+        save(widgets.concat([{ type: type, w: size[0], h: size[1] }]))
+    }
+    function removeWidget(i) { const l = widgets.slice(); l.splice(i, 1); save(l) }
+    function resizeWidget(i, w, h) { const l = widgets.slice(); l[i] = Object.assign({}, l[i], { w: w, h: h }); save(l) }
+    function moveWidget(i, d) {
+        const j = i + d
+        if (j < 0 || j >= widgets.length) return
+        const l = widgets.slice(); const t = l[i]; l[i] = l[j]; l[j] = t; save(l)
+        Qt.callLater(() => { const t2 = grid.tileAt(j); if (t2) t2.forceActiveFocus() })
+    }
+
+    // ---- geometry ------------------------------------------------------------
+    readonly property int columns: Math.max(1, menu.cfg.widgetColumns)
+    readonly property real gap: Kirigami.Units.smallSpacing * 2
+    readonly property real colW: (width - gap * (columns - 1)) / columns
+    readonly property real rowH: (colW - gap) / 2           // two half rows + gap = one square tile
+
+    // first-fit packing → [{x, y, w, h}] in cells
+    readonly property var placement: {
+        const used = []     // used[row][col]
+        const out = []
+        const free = (r, c) => !(used[r] && used[r][c])
+        for (const wd of widgets) {
+            const w = Math.min(columns, Math.max(1, wd.w | 0)), h = Math.max(1, wd.h | 0)
+            let done = false
+            for (let r = 0; !done; r++) {
+                for (let c = 0; c + w <= columns && !done; c++) {
+                    let ok = true
+                    for (let rr = r; rr < r + h && ok; rr++)
+                        for (let cc = c; cc < c + w && ok; cc++) ok = free(rr, cc)
+                    if (!ok) continue
+                    for (let rr = r; rr < r + h; rr++) {
+                        used[rr] = used[rr] || []
+                        for (let cc = c; cc < c + w; cc++) used[rr][cc] = true
+                    }
+                    out.push({ x: c, y: r, w: w, h: h })
+                    done = true
+                }
+            }
+        }
+        return out
+    }
+    readonly property int usedRows: placement.reduce((m, p) => Math.max(m, p.y + p.h), 0)
+
+    headerExtras: [
+        PlasmaComponents.ToolButton {
+            icon.name: "list-add"
+            text: i18n("Add widget")
+            display: PlasmaComponents.AbstractButton.IconOnly
+            PlasmaComponents.ToolTip.text: text
+            PlasmaComponents.ToolTip.visible: hovered
+            onClicked: addMenu.popup(this, 0, height)
+            PlasmaComponents.Menu {
+                id: addMenu
+                Instantiator {
+                    model: Object.keys(section.registry).length
+                    delegate: PlasmaComponents.MenuItem {
+                        readonly property string type: Object.keys(section.registry)[index]
+                        text: section.registry[type].name
+                        icon.name: section.registry[type].icon
+                        onTriggered: section.addWidget(type)
+                    }
+                    onObjectAdded: (i, o) => addMenu.insertItem(i, o)
+                    onObjectRemoved: (i, o) => addMenu.removeItem(o)
+                }
+            }
+        }
+    ]
+
+    Item {
+        id: grid
+        width: parent.width
+        height: section.widgets.length === 0 ? emptyHint.implicitHeight
+                : section.usedRows * section.rowH + Math.max(0, section.usedRows - 1) * section.gap
+
+        function tileAt(i) { return i >= 0 && i < tiles.count ? tiles.itemAt(i) : null }
+
+        PlasmaComponents.Label {
+            id: emptyHint
+            visible: section.widgets.length === 0
+            width: parent.width
+            wrapMode: Text.Wrap
+            opacity: 0.7
+            text: i18n("No widgets. Use + to add weather, a clock, a calendar, media controls or quick toggles.")
+        }
+
+        Repeater {
+            id: tiles
+            model: section.widgets.length
+
+            delegate: FocusScope {
+                id: tile
+                required property int index
+                readonly property var spec: section.widgets[index] || ({})
+                readonly property var place: section.placement[index] || ({ x: 0, y: 0, w: 1, h: 1 })
+                readonly property var info: section.registry[spec.type] || null
+
+                x: place.x * (section.colW + section.gap)
+                y: place.y * (section.rowH + section.gap)
+                width: place.w * section.colW + (place.w - 1) * section.gap
+                height: place.h * section.rowH + (place.h - 1) * section.gap
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Pane
+                Accessible.name: info ? info.name : ""
+
+                Rectangle {
+                    id: bg
+                    anchors.fill: parent
+                    radius: Kirigami.Units.cornerRadius * 2
+                    color: Qt.alpha(Kirigami.Theme.textColor, section.menu.cfg.tileOpacity / 100)
+                    border.width: tile.activeFocus ? 2 : 0
+                    border.color: Kirigami.Theme.highlightColor
+                    clip: true
+
+                    Loader {
+                        id: content
+                        anchors.fill: parent
+                        Component.onCompleted: load()
+                        function load() {
+                            if (tile.info) setSource(tile.info.file, { menu: section.menu, cols: Qt.binding(() => tile.place.w), rows: Qt.binding(() => tile.place.h) })
+                        }
+                        Connections {
+                            target: tile
+                            function onInfoChanged() { content.load() }
+                        }
+                    }
+                }
+
+                // right click / long press / Menu key → tile menu
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: tileMenu.openFor(tile)
+                }
+                TapHandler {
+                    acceptedDevices: PointerDevice.TouchScreen
+                    onLongPressed: tileMenu.openFor(tile)
+                }
+                Keys.onMenuPressed: tileMenu.openFor(tile, true)
+                Keys.onPressed: event => {
+                    if (event.modifiers & Qt.ControlModifier) {
+                        if (event.key === Qt.Key_Left || event.key === Qt.Key_Up) { section.moveWidget(index, -1); event.accepted = true }
+                        else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down) { section.moveWidget(index, 1); event.accepted = true }
+                    } else if (event.key === Qt.Key_Delete) {
+                        section.removeWidget(index); event.accepted = true
+                    } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)
+                               && content.item && content.item.activate) {
+                        content.item.activate(); event.accepted = true
+                    }
+                }
+            }
+        }
+    }
+
+    // one menu for every tile: size, move, remove
+    PlasmaComponents.Menu {
+        id: tileMenu
+        property int target: -1
+        readonly property var spec: section.widgets[target] || ({})
+        readonly property var info: section.registry[spec.type] || null
+        function openFor(tile, atTile) {
+            target = tile.index
+            if (atTile) popup(tile, 0, tile.height); else popup()
+        }
+        PlasmaComponents.Menu {
+            id: sizeMenu
+            title: i18n("Size")
+            icon.name: "zoom-fit-best"
+            Instantiator {
+                model: tileMenu.info ? tileMenu.info.sizes : []
+                delegate: PlasmaComponents.MenuItem {
+                    required property var modelData
+                    // "2 × 1½": columns × tiles tall
+                    text: i18nc("widget size: columns × tiles tall", "%1 × %2", modelData[0],
+                                (modelData[1] / 2).toLocaleString(Qt.locale(), 'f', modelData[1] % 2 ? 1 : 0))
+                    checkable: true
+                    checked: tileMenu.spec.w === modelData[0] && tileMenu.spec.h === modelData[1]
+                    onTriggered: section.resizeWidget(tileMenu.target, modelData[0], modelData[1])
+                }
+                onObjectAdded: (i, o) => sizeMenu.insertItem(i, o)
+                onObjectRemoved: (i, o) => sizeMenu.removeItem(o)
+            }
+        }
+        PlasmaComponents.MenuItem {
+            text: i18n("Move Earlier")
+            icon.name: "go-previous"
+            enabled: tileMenu.target > 0
+            onTriggered: section.moveWidget(tileMenu.target, -1)
+        }
+        PlasmaComponents.MenuItem {
+            text: i18n("Move Later")
+            icon.name: "go-next"
+            enabled: tileMenu.target < section.widgets.length - 1
+            onTriggered: section.moveWidget(tileMenu.target, 1)
+        }
+        PlasmaComponents.MenuSeparator {}
+        PlasmaComponents.MenuItem {
+            text: i18n("Configure Widgets…")
+            icon.name: "configure"
+            onTriggered: section.menu.configureWidgets()
+        }
+        PlasmaComponents.MenuItem {
+            text: i18n("Remove")
+            icon.name: "edit-delete-remove"
+            onTriggered: section.removeWidget(tileMenu.target)
+        }
+    }
+}

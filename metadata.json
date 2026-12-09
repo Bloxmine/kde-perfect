@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "io.github.bloxmine.perfectmenu",
+        "Name": "Perfect Menu",
+        "Description": "A start menu with search, all apps, pinned apps, your Steam games, recent files and small widgets: weather, clock, calendar, media and quick toggles.",
+        "Icon": "start-here-kde-symbolic",
+        "Category": "Application Launchers",
+        "License": "GPL-2.0-or-later",
+        "Version": "0.2",
+        "Website": "https://github.com/Bloxmine/kde-perfect",
+        "BugReportUrl": "https://github.com/Bloxmine/kde-perfect/issues",
+        "FormFactors": ["horizontal", "vertical"],
+        "Authors": [{ "Name": "Bloxmine" }]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+}
