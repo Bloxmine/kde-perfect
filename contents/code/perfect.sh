@@ -17,6 +17,10 @@
 #   perfect.sh lock         -> lock the screen
 #   perfect.sh exists PATH  -> prints 1 when PATH exists, else 0
 #   perfect.sh picture DIR NAME... -> the first DIR/NAME.{jpg,jpeg,png,webp} that exists
+#   perfect.sh disks        -> drives and partitions as lsblk JSON
+#   perfect.sh mount DEV / unmount DEV / eject DEV -> through UDisks, as the user
+#   perfect.sh photos [DIR] -> pictures in DIR (default: Steam screenshots, else ~/Pictures),
+#                               newest first, one path per line, at most 300
 
 set -u
 cmd=${1:-}; shift || true
@@ -204,6 +208,40 @@ gamedesktop)
     } > "$dir/$id"
     command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1
     printf '%s\n' "$id"
+    ;;
+disks)
+    lsblk -J -b -o NAME,PATH,LABEL,FSTYPE,MOUNTPOINTS,SIZE,FSAVAIL,FSUSED,RM,HOTPLUG,TYPE,TRAN,MODEL,VENDOR 2>/dev/null
+    ;;
+mount)
+    udisksctl mount --no-user-interaction -b "$1" 2>&1 | sed -n 's/^Mounted .* at \(.*\)$/\1/p'
+    ;;
+unmount)
+    udisksctl unmount --no-user-interaction -b "$1" >/dev/null 2>&1 && echo ok
+    ;;
+eject)
+    # unmount every partition of the drive, then switch it off so it can be pulled out
+    drive=/dev/$(lsblk -no PKNAME "$1" 2>/dev/null | head -n1); [[ $drive == /dev/ ]] && drive=$1
+    ok=1
+    while read -r part mnt; do
+        [[ -n $mnt ]] && { udisksctl unmount --no-user-interaction -b "$part" >/dev/null 2>&1 || ok=0; }
+    done < <(lsblk -nrpo PATH,MOUNTPOINT "$drive")
+    [[ $ok == 1 ]] && udisksctl power-off --no-user-interaction -b "$drive" >/dev/null 2>&1
+    [[ $ok == 1 ]] && echo ok
+    ;;
+photos)
+    dir=${1:-}; dir=${dir/#\~/$HOME}
+    if [[ -z $dir ]]; then
+        root=$(steam_root)
+        if [[ -n $root ]] && compgen -G "$root/userdata/*/760/remote/*/screenshots/*.jpg" >/dev/null; then
+            find "$root"/userdata/*/760/remote/*/screenshots -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.png' \) -printf '%T@\t%p\n' 2>/dev/null |
+                sort -rn | head -n 300 | cut -f2-
+            exit 0
+        fi
+        dir=$(xdg-user-dir PICTURES 2>/dev/null); [[ -d $dir ]] || dir=$HOME/Pictures
+    fi
+    [[ -d $dir ]] || exit 0
+    find -L "$dir" -maxdepth 3 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+        -not -path '*/.*' -printf '%T@\t%p\n' 2>/dev/null | sort -rn | head -n 300 | cut -f2-
     ;;
 lock)
     loginctl lock-session 2>/dev/null || qdbus6 org.freedesktop.ScreenSaver /ScreenSaver Lock >/dev/null 2>&1

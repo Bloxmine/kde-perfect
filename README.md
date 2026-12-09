@@ -21,7 +21,7 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
   - Drag a pinned app between others, or press Ctrl+arrow keys, to move it.
   - Drop it on the middle of another app to make a folder, like on a phone. Right-click an app for *Add to folder*, and a folder to rename or ungroup it.
 - **Most used:** the apps you open most, learned by Plasma.
-- **Widgets:** weather, clock, calendar, media player, quick toggles, battery, system monitor and a note, laid out on a tile grid.
+- **Widgets:** weather, clocks, calendar and agenda, media, volume and brightness, quick toggles, a timer, your phone, clipboard, disks, photos, news, network speed, Steam downloads and more, laid out on a tile grid.
   - Rows are half a tile tall, so a widget can be as small as 1 tile wide and ½ tall.
   - Widgets fill the first gap they fit, so small ones tuck in beside big ones.
   - Click **+** to add a widget. Right-click a widget to resize, move or remove it.
@@ -56,6 +56,17 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
 | System monitor | 2×½ up to 4×1 | CPU, memory, temperature, GPU, disk and download speed, from Plasma's system sensors. |
 | Note | 2×1 up to 4×2 | A sticky note, saved as you type. |
 | Continue playing | 2×½, 2×1, 4×1, 4×1½ | The game you played last, with time played lately and Play. Right-click any game → *Add as Widget* for a tile of that game. |
+| Agenda | 2×1 up to 4×2 | The next two weeks from your calendars (Merkuro/KOrganizer accounts), holidays and, if you like, moon phases. |
+| World clock | 2×½ up to 4×1 | The time in other places, with the day and UTC offset. Choose places under **Configure → Widgets → World clock**. |
+| Timer | 1×½ up to 4×1½ | Countdown with presets, Pomodoro (25 min focus, 5 min break, 15 after every fourth round) and a stopwatch. It keeps running and notifies you with the menu closed. |
+| Volume and brightness | 2×½ up to 4×1½ | Volume of the output in use, a menu to switch outputs, and a brightness slider per screen. |
+| Phone | 2×½ up to 4×1 | KDE Connect: battery, ring your phone, send files. |
+| Clipboard | 2×½ up to 4×1½ | The last things you copied. Click one to copy it again. |
+| Disks | 2×½ up to 4×1 | Free space on each drive; mount and safely remove SD cards and USB drives. |
+| Photo frame | 1×1 up to 4×2 | A slideshow from a folder, or your Steam screenshots when no folder is set. |
+| News | 2×1 up to 4×2 | Headlines from RSS or Atom feeds you add in **Configure → Widgets → News**. |
+| Network speed | 2×½ up to 4×1 | Download and upload speed with a graph of the last minute. |
+| Steam downloads | 2×½ up to 4×1 | Games downloading or waiting for an update, with progress. |
 
 Set the weather location under **Configure → Widgets → Find a place**, or right-click the weather widget and choose *Set Location…*.
 
@@ -131,14 +142,14 @@ The widgets use the same back ends as Plasma's own applets:
 - MPRIS for media
 - NetworkManager and BlueZ for Wi-Fi, Bluetooth and airplane mode
 - Plasma's notification, Night Light and power profile services for the other toggles
+- PulseAudio/PipeWire and PowerDevil for volume and brightness, KDE Connect for your phone, Klipper for the clipboard, UDisks for drives, and Plasma's calendar plugins for the agenda
 
-A small shell helper (`contents/code/perfect.sh`) reads what QML can't read on its own. It finds Steam's library folders, app manifests, cached art, play time from `localconfig.vdf` and Steam's cached store data (description, developers, achievements). It also finds weather pictures. Nothing is sent anywhere, apart from the optional hourly forecast. Achievement icons are loaded from Steam's servers, like in the Steam client.
+A small shell helper (`contents/code/perfect.sh`) reads what QML can't read on its own. It finds Steam's library folders, app manifests, cached art, play time from `localconfig.vdf` and Steam's cached store data (description, developers, achievements). It also finds weather pictures. Nothing is sent anywhere, apart from the optional hourly forecast and the news feeds you add. Achievement icons are loaded from Steam's servers, like in the Steam client.
 
 ## Plans
 
 - Real Plasma widgets inside the widget grid, alongside the built-in ones
 - Drag-and-drop to reorder widgets
-- Other game launchers (Heroic, Lutris)
 
 ## License
 

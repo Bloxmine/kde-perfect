@@ -32,7 +32,29 @@ Section {
                     sizes: [[2,2],[2,3],[4,2],[4,3],[4,4]] },
         // without a "key": the game you played last; right-click a game → Add as Widget for one game
         game:     { name: i18n("Continue playing"), icon: "input-gaming",     file: "tiles/GameTile.qml",
-                    sizes: [[2,1],[2,2],[4,2],[4,3]], spec: true }
+                    sizes: [[2,1],[2,2],[4,2],[4,3]], spec: true },
+        agenda:   { name: i18n("Agenda"),         icon: "view-calendar-list", file: "tiles/AgendaTile.qml",
+                    sizes: [[2,2],[2,3],[2,4],[4,2],[4,3],[4,4]] },
+        worldclock: { name: i18n("World clock"),  icon: "clock",              file: "tiles/WorldClockTile.qml",
+                    sizes: [[2,1],[2,2],[2,3],[4,1],[4,2]] },
+        timer:    { name: i18n("Timer"),          icon: "chronometer",        file: "tiles/TimerTile.qml",
+                    sizes: [[1,1],[2,1],[2,2],[2,3],[4,2],[4,3]] },
+        volume:   { name: i18n("Volume and brightness"), icon: "audio-volume-high", file: "tiles/VolumeTile.qml",
+                    sizes: [[2,1],[4,1],[2,2],[4,2],[4,3]] },
+        kdeconnect: { name: i18n("Phone"),        icon: "kdeconnect",         file: "tiles/KdeConnectTile.qml",
+                    sizes: [[2,1],[4,1],[2,2],[4,2]] },
+        clipboard: { name: i18n("Clipboard"),     icon: "klipper",            file: "tiles/ClipboardTile.qml",
+                    sizes: [[2,1],[2,2],[2,3],[4,2],[4,3]] },
+        disks:    { name: i18n("Disks"),          icon: "drive-harddisk",     file: "tiles/DisksTile.qml",
+                    sizes: [[2,1],[2,2],[4,1],[4,2],[2,3]] },
+        photo:    { name: i18n("Photo frame"),    icon: "image-x-generic",    file: "tiles/PhotoTile.qml",
+                    sizes: [[1,2],[2,2],[2,3],[4,3],[4,4]] },
+        news:     { name: i18n("News"),           icon: "application-rss+xml", file: "tiles/NewsTile.qml",
+                    sizes: [[2,2],[2,3],[2,4],[4,2],[4,3],[4,4]] },
+        network:  { name: i18n("Network speed"),  icon: "network-wired",      file: "tiles/NetworkTile.qml",
+                    sizes: [[2,1],[4,1],[2,2],[4,2]] },
+        downloads: { name: i18n("Steam downloads"), icon: "folder-download",  file: "tiles/DownloadsTile.qml",
+                    sizes: [[2,1],[2,2],[4,1],[4,2],[2,3]] }
     })
 
     // ---- the list in the config, as objects ----------------------------------
@@ -130,7 +152,7 @@ Section {
             width: parent.width
             wrapMode: Text.Wrap
             opacity: 0.7
-            text: i18n("No widgets. Use + to add weather, a clock, a calendar, media controls, quick toggles, battery, a system monitor or a note.")
+            text: i18n("No widgets. Use + to add weather, clocks, a calendar or agenda, media and volume, quick toggles, a timer, your phone, news, photos and more.")
         }
 
         Repeater {
@@ -284,6 +306,15 @@ Section {
             visible: tileMenu.spec.type === "toggles"
             height: visible ? implicitHeight : 0
             text: i18n("Choose Toggles…")
+            icon.name: "configure"
+            onTriggered: section.menu.configureWidgets()
+        }
+        PlasmaComponents.MenuItem {
+            visible: ["worldclock", "photo", "news", "agenda"].indexOf(tileMenu.spec.type) >= 0
+            height: visible ? implicitHeight : 0
+            text: tileMenu.spec.type === "worldclock" ? i18n("Choose Places…")
+                : tileMenu.spec.type === "photo" ? i18n("Choose Folder…")
+                : tileMenu.spec.type === "news" ? i18n("Choose Feeds…") : i18n("Choose Calendars…")
             icon.name: "configure"
             onTriggered: section.menu.configureWidgets()
         }

@@ -6,6 +6,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.private.kicker as Kicker
+import org.kde.notification as KNotification
 import org.kde.kirigami as Kirigami
 
 // Perfect Menu: the panel button plus shared state. The popup itself is MenuView.qml;
@@ -212,7 +213,10 @@ PlasmoidItem {
         "folder-music-symbolic", "folder-videos-symbolic", "folder-download-symbolic",
         "system-shutdown-symbolic", "configure-symbolic", "list-add-symbolic",
         "arrow-down-symbolic", "arrow-right-symbolic", "arrow-up-symbolic", "go-previous-symbolic", "go-next-symbolic",
-        "media-playback-start-symbolic"
+        "media-playback-start-symbolic", "media-playback-pause-symbolic", "view-refresh-symbolic",
+        "weather-clear-symbolic", "weather-clear-night-symbolic", "audio-volume-high-symbolic",
+        "audio-volume-muted-symbolic", "brightness-high-symbolic", "media-eject-symbolic",
+        "edit-copy-symbolic", "edit-delete-symbolic", "folder-open-symbolic"
     ]
     property var symFiles: ({})
     function sym(name) { return symFiles[name] ? "file://" + symFiles[name] : name }
@@ -304,6 +308,56 @@ PlasmoidItem {
         try { list = JSON.parse(cfg.widgets || "[]") } catch (e) {}
         list.push(spec)
         cfg.widgets = JSON.stringify(list)
+    }
+
+    // ---- timer widget ----------------------------------------------------------
+    // Kept here, not in the widget, so it rings with the menu closed.
+    // {mode: "timer"|"pomodoro"|"stopwatch", length (ms), end (epoch ms while running),
+    //  left (ms while paused), phase "work"|"break", round, start + acc (stopwatch)}
+    readonly property var timerState: {
+        try { const s = JSON.parse(cfg.timerState || "{}"); return s && typeof s === "object" ? s : {} } catch (e) { return {} }
+    }
+    function setTimerState(s) { cfg.timerState = JSON.stringify(s) }
+    Timer {
+        interval: 500
+        repeat: true
+        running: !!root.timerState.end
+        onTriggered: if (Date.now() >= root.timerState.end) root.timerDone()
+    }
+    function timerDone() {
+        const s = timerState
+        if (s.mode === "pomodoro") {
+            const working = s.phase !== "break"
+            const round = s.round || 1
+            const minutes = working ? (round % 4 === 0 ? 15 : 5) : 25
+            const next = { mode: "pomodoro", phase: working ? "break" : "work", round: working ? round : round + 1,
+                           length: minutes * 60000, end: Date.now() + minutes * 60000 }
+            setTimerState(next)
+            notify(working ? i18n("Time for a break") : i18n("Back to work"),
+                   working ? i18np("Take %1 minute.", "Take %1 minutes.", minutes) : i18n("Round %1", next.round), "chronometer")
+        } else {
+            setTimerState({ mode: s.mode || "timer", length: s.length || 300000 })
+            notify(i18n("Time's up"), i18n("Your %1 timer has finished.", formatDuration(s.length || 0)), "chronometer")
+        }
+    }
+    // 90000 → "1:30", 3600000 → "1:00:00"
+    function formatDuration(ms) {
+        const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60
+        const two = n => (n < 10 ? "0" : "") + n
+        return h > 0 ? h + ":" + two(m) + ":" + two(sec) : m + ":" + two(sec)
+    }
+    KNotification.Notification {
+        id: notifier
+        componentName: "plasma_workspace"
+        eventId: "notification"
+        autoDelete: false
+    }
+    function notify(title, text, icon) {
+        notifier.title = title
+        notifier.text = text || ""
+        notifier.iconName = icon || "start-here-kde"
+        notifier.setHint("sound-name", "alarm-clock-elapsed")
+        notifier.sendEvent()
     }
 
     // everything Steam keeps locally about one game (see perfect.sh steamdetails)

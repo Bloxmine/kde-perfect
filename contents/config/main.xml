@@ -61,6 +61,17 @@
     <entry name="weatherOnline" type="Bool"><default>false</default></entry>
     <entry name="toggles" type="StringList"><default>wifi,bluetooth,dnd,nightlight,powerprofile,airplane</default></entry>
     <entry name="clockSeconds" type="Bool"><default>false</default></entry>
+    <!-- World clock widget: IANA time zones -->
+    <entry name="worldClocks" type="StringList"><default>America/New_York,Europe/London,Asia/Tokyo</default></entry>
+    <!-- Timer widget: its state as JSON (see main.qml timerState) -->
+    <entry name="timerState" type="String"><default></default></entry>
+    <!-- Photo frame widget: a folder of pictures; empty = Steam screenshots, else ~/Pictures -->
+    <entry name="photoFolder" type="String"><default></default></entry>
+    <entry name="photoInterval" type="Int"><default>12</default></entry>
+    <!-- News widget: RSS or Atom feed addresses -->
+    <entry name="newsFeeds" type="StringList"><default></default></entry>
+    <!-- Agenda widget: Plasma calendar plugins to read events from -->
+    <entry name="agendaPlugins" type="StringList"><default>pimevents,holidaysevents</default></entry>
     <!-- text of the Note widget -->
     <entry name="notes" type="String"><default></default></entry>
   </group>
