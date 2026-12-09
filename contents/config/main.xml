@@ -4,6 +4,8 @@
       xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
   <kcfgfile name=""/>
   <group name="General">
+    <!-- settings of 0.5 and older (saved as an applet's) have been brought over -->
+    <entry name="configMigrated" type="Bool"><default>false</default></entry>
     <entry name="icon" type="String"><default>start-here-kde-symbolic</default></entry>
     <!-- popup size in grid units -->
     <entry name="popupWidth" type="Int"><default>54</default></entry>

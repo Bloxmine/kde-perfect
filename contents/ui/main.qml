@@ -11,7 +11,10 @@ import org.kde.kirigami as Kirigami
 
 // Perfect Menu: the panel button plus shared state. The popup itself is MenuView.qml;
 // every part of it gets this item as `menu`.
-PlasmoidItem {
+// A containment, not a plain applet, so that real Plasma widgets can live in the widget grid
+// (see PlasmaTile). A containment always shows its full representation inline, so in a panel
+// that is the button, and the menu has its own popup (like the system tray does).
+ContainmentItem {
     id: root
 
     readonly property var cfg: Plasmoid.configuration
@@ -279,6 +282,112 @@ PlasmoidItem {
         symTimer.start()
         loadWallpaper()
         run(["inputmethod"], out => systemKeyboard = out.trim() !== "")
+        migrateOldConfig()
+        for (const a of Plasmoid.applets) parkApplet(a)
+    }
+
+    // ---- settings from before the menu was a containment ----------------------
+    // An applet's settings live under [Configuration]; a containment's one level up, so 0.5
+    // and older's would be lost. The helper reads them back once.
+    function migrateOldConfig() {
+        if (cfg.configMigrated) return
+        run(["oldconfig", String(Plasmoid.id)], out => {
+            let groups
+            try { groups = JSON.parse(out) } catch (e) { return }    // try again next time
+            const keys = cfg.keys()
+            for (const g in groups)
+                for (const k in groups[g])
+                    if (k !== "configMigrated" && keys.indexOf(k) >= 0) cfg[k] = fromConfigString(cfg[k], groups[g][k])
+            cfg.configMigrated = true
+        })
+    }
+    // a KConfig string as the type of the entry's current value
+    function fromConfigString(current, v) {
+        if (typeof current === "boolean") return v === "true"
+        if (typeof current === "number") return Number(v)
+        if (Array.isArray(current) || (current && typeof current === "object" && current.length !== undefined && typeof current !== "string")) {
+            if (v === "") return []
+            // split at commas that aren't escaped, then undo "\,"
+            return v.split(/(?<!\\),/).map(x => x.replace(/\\,/g, ","))
+        }
+        if (current && typeof current === "object" && current.r !== undefined) {   // colour: "r,g,b[,a]" or "#rrggbb"
+            const n = v.split(",").map(Number)
+            return n.length >= 3 ? Qt.rgba(n[0] / 255, n[1] / 255, n[2] / 255, n.length > 3 ? n[3] / 255 : 1) : v
+        }
+        return v
+    }
+
+    // ---- real Plasma widgets in the grid --------------------------------------
+    // They are applets of this containment; a "plasma" entry in a widget list holds the
+    // applet's id. Their items wait here, hidden, while no tile shows them.
+    Item { id: appletHolder; visible: false }
+    property int appletsRevision: 0        // bumps when applets come and go
+    function parkApplet(a) {
+        const it = root.itemFor(a)
+        if (it && (!it.parent || it.parent === root)) { it.parent = appletHolder; it.anchors.fill = undefined }
+    }
+    function appletById(id) {
+        for (const a of Plasmoid.applets) if (a.id === id) return a
+        return null
+    }
+    function appletItem(a) { return a ? root.itemFor(a) : null }
+    function releaseAppletItem(it) {
+        if (!it) return
+        it.anchors.fill = undefined
+        it.parent = appletHolder
+    }
+    // the widget explorer: every widget there is, and how to add one (private Plasma API,
+    // so it is loaded on its own: when it is missing, only the "Plasma widget" choice is)
+    readonly property var plasmaWidgets: explorerLoader.item
+    Loader {
+        id: explorerLoader
+        Component.onCompleted: setSource("PlasmaWidgets.qml", { containment: Plasmoid })
+    }
+    property var pendingApplet: null       // {plugin, listKey} while Plasma creates it
+    function addPlasmaWidget(plugin, listKey) {
+        if (!plasmaWidgets) return
+        pendingApplet = { plugin: plugin, listKey: listKey }
+        plasmaWidgets.addApplet(plugin)
+    }
+    function removePlasmaApplet(id) {
+        const a = appletById(id)
+        const remove = a ? a.internalAction("remove") : null
+        if (remove) remove.trigger()
+    }
+    // applets no widget list holds any more (removal undone, or the list edited by hand)
+    Timer {
+        interval: 5000
+        running: true
+        onTriggered: {
+            let ids
+            try {
+                ids = ["widgets", "gamingWidgets"].flatMap(k => JSON.parse(root.cfg[k] || "[]"))
+                                                .filter(w => w && w.type === "plasma").map(w => w.applet)
+            } catch (e) { return }
+            for (const a of Plasmoid.applets) if (ids.indexOf(a.id) < 0) root.removePlasmaApplet(a.id)
+        }
+    }
+    function configurePlasmaApplet(id) {
+        const a = appletById(id)
+        if (!a) return
+        close()
+        const configure = a.internalAction("configure")
+        if (configure) configure.trigger()
+    }
+    Connections {
+        target: Plasmoid
+        function onAppletAdded(applet) {
+            root.parkApplet(applet)
+            root.appletsRevision++
+            const p = root.pendingApplet
+            if (!p || applet.pluginName !== p.plugin) return
+            root.pendingApplet = null
+            let list = []
+            try { list = JSON.parse(root.cfg[p.listKey] || "[]") } catch (e) {}
+            list.push({ type: "plasma", applet: applet.id, plugin: applet.pluginName, w: 2, h: 2 })
+            root.cfg[p.listKey] = JSON.stringify(list)
+        }
+        function onAppletRemoved(applet) { root.appletsRevision++ }
     }
 
     // ---- monochrome icons ----------------------------------------------------
@@ -465,39 +574,32 @@ PlasmoidItem {
     // ---- popup ---------------------------------------------------------------
     // a button in a panel; the menu itself when placed on the desktop
     readonly property bool inPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal || Plasmoid.formFactor === PlasmaCore.Types.Vertical
-    preferredRepresentation: inPanel ? compactRepresentation : fullRepresentation
-    // the panel button: click opens the menu; long-press or middle-click opens it on Games
-    compactRepresentation: MouseArea {
-        id: button
-        hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-        property bool wasExpanded: false
-        property bool held: false
-        onPressed: { wasExpanded = root.expanded; held = false }
-        onPressAndHold: { held = true; root.openOnPage(1) }
-        onClicked: mouse => {
-            if (held) return
-            if (mouse.button === Qt.MiddleButton) root.openOnPage(1)
-            else root.expanded = !wasExpanded
-        }
-        // square in a panel, like Plasma's own buttons
-        Layout.minimumWidth: Plasmoid.formFactor === PlasmaCore.Types.Horizontal ? height : 0
-        Layout.minimumHeight: Plasmoid.formFactor === PlasmaCore.Types.Vertical ? width : 0
-        activeFocusOnTab: true
-        Keys.onPressed: event => {
-            if ([Qt.Key_Space, Qt.Key_Enter, Qt.Key_Return, Qt.Key_Select].indexOf(event.key) >= 0) {
-                root.expanded = !root.expanded
-                event.accepted = true
-            }
-        }
-        Accessible.role: Accessible.Button
-        Accessible.name: Plasmoid.title
-        Accessible.description: toolTipSubText
-        Kirigami.Icon {
-            anchors.fill: parent
-            source: Plasmoid.icon
-            active: button.containsMouse
-        }
+    // the work area of the screen: a nested containment has no screen of its own, so ask the
+    // panel (or desktop) it sits in
+    readonly property rect screenArea: {
+        if (availableScreenRect.width > 0) return availableScreenRect
+        for (let p = parent; p; p = p.parent)
+            if (p.availableScreenRect !== undefined && p.availableScreenRect.width > 0) return p.availableScreenRect
+        return Qt.rect(0, 0, 0, 0)
     }
-    fullRepresentation: MenuView { menu: root }
+    // a containment shows what is inside it, so that is the button or the menu
+    Loader {
+        id: face
+        anchors.fill: parent
+        sourceComponent: root.inPanel ? panelButton : inlineMenu
+    }
+    Layout.minimumWidth: face.item ? face.item.Layout.minimumWidth : 0
+    Layout.minimumHeight: face.item ? face.item.Layout.minimumHeight : 0
+    Layout.preferredWidth: face.item ? face.item.Layout.preferredWidth : -1
+    Layout.preferredHeight: face.item ? face.item.Layout.preferredHeight : -1
+    Layout.maximumWidth: face.item && root.inPanel ? face.item.Layout.maximumWidth : Infinity
+    Layout.maximumHeight: face.item && root.inPanel ? face.item.Layout.maximumHeight : Infinity
+    Component {
+        id: inlineMenu
+        MenuView { menu: root }
+    }
+    Component {
+        id: panelButton
+        PanelButton { menu: root }
+    }
 }

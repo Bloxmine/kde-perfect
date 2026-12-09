@@ -56,8 +56,12 @@ Section {
         network:  { name: i18n("Network speed"),  icon: "network-wired",      file: "tiles/NetworkTile.qml",
                     sizes: [[2,1],[4,1],[2,2],[4,2]] },
         downloads: { name: i18n("Steam downloads"), icon: "folder-download",  file: "tiles/DownloadsTile.qml",
-                    sizes: [[2,1],[2,2],[4,1],[4,2],[2,3]] }
+                    sizes: [[2,1],[2,2],[4,1],[4,2],[2,3]] },
+        // a real Plasma widget: {type: "plasma", applet: id, plugin}; added through the picker
+        plasma:   { name: i18n("Plasma widget"),  icon: "plasma",             file: "tiles/PlasmaTile.qml",
+                    sizes: [[1,1],[2,1],[1,2],[2,2],[2,3],[2,4],[4,2],[4,3],[4,4],[4,5]], spec: true, picker: true }
     })
+    readonly property var addable: Object.keys(registry).filter(t => !registry[t].picker)
 
     // ---- the list in the config, as objects ----------------------------------
     readonly property var widgets: {
@@ -72,7 +76,12 @@ Section {
         const size = s.find(x => x[0] === 2 && x[1] === 2) || s[0]
         save(widgets.concat([{ type: type, w: size[0], h: size[1] }]))
     }
-    function removeWidget(i) { const l = widgets.slice(); l.splice(i, 1); save(l) }
+    function removeWidget(i) {
+        const l = widgets.slice()
+        const gone = l.splice(i, 1)[0]
+        save(l)
+        if (gone && gone.type === "plasma") menu.removePlasmaApplet(gone.applet)
+    }
     function resizeWidget(i, w, h) { const l = widgets.slice(); l[i] = Object.assign({}, l[i], { w: w, h: h }); save(l) }
     function moveWidget(i, d) {
         const j = i + d
@@ -126,9 +135,9 @@ Section {
             PlasmaComponents.Menu {
                 id: addMenu
                 Instantiator {
-                    model: Object.keys(section.registry).length
+                    model: section.addable.length
                     delegate: PlasmaComponents.MenuItem {
-                        readonly property string type: Object.keys(section.registry)[index]
+                        readonly property string type: section.addable[index]
                         text: section.registry[type].name
                         icon.name: section.registry[type].icon
                         onTriggered: section.addWidget(type)
@@ -136,9 +145,22 @@ Section {
                     onObjectAdded: (i, o) => addMenu.insertItem(i, o)
                     onObjectRemoved: (i, o) => addMenu.removeItem(o)
                 }
+                PlasmaComponents.MenuSeparator {}
+                PlasmaComponents.MenuItem {
+                    text: i18n("Plasma Widget…")
+                    icon.name: "plasma"
+                    enabled: !!section.menu.plasmaWidgets
+                    onTriggered: picker.open()
+                }
             }
         }
     ]
+
+    PlasmaWidgetPicker {
+        id: picker
+        menu: section.menu
+        listKey: section.listKey
+    }
 
     Item {
         id: grid
@@ -154,7 +176,7 @@ Section {
             width: parent.width
             wrapMode: Text.Wrap
             opacity: 0.7
-            text: i18n("No widgets. Use + to add weather, clocks, a calendar or agenda, media and volume, quick toggles, a timer, your phone, news, photos and more.")
+            text: i18n("No widgets. Use + to add weather, clocks, a calendar or agenda, media and volume, quick toggles, a timer, your phone, news, photos and more, or any Plasma widget.")
         }
 
         Repeater {
@@ -174,7 +196,8 @@ Section {
                 height: place.h * section.rowH + (place.h - 1) * section.gap
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Pane
-                Accessible.name: info ? info.name : ""
+                Accessible.name: spec.type === "plasma" && content.item && content.item.applet ? content.item.applet.title
+                               : info ? info.name : ""
 
                 Appear { menu: section.menu; target: tile; index: tile.index }
 
@@ -331,6 +354,13 @@ Section {
                 : tileMenu.spec.type === "news" ? i18n("Choose Feeds…") : i18n("Choose Calendars…")
             icon.name: "configure"
             onTriggered: section.menu.configureWidgets()
+        }
+        PlasmaComponents.MenuItem {
+            visible: tileMenu.spec.type === "plasma"
+            height: visible ? implicitHeight : 0
+            text: i18n("Configure Widget…")
+            icon.name: "configure"
+            onTriggered: section.menu.configurePlasmaApplet(tileMenu.spec.applet)
         }
         PlasmaComponents.MenuItem {
             text: i18n("Move Earlier")

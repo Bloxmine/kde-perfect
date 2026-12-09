@@ -28,6 +28,7 @@
 #   perfect.sh mount DEV / unmount DEV / eject DEV -> through UDisks, as the user
 #   perfect.sh photos [DIR] -> pictures in DIR (default: Steam screenshots, else ~/Pictures),
 #                               newest first, one path per line, at most 300
+#   perfect.sh oldconfig ID -> settings saved before the menu became a containment, as JSON
 
 set -u
 cmd=${1:-}; shift || true
@@ -307,6 +308,9 @@ photos)
     [[ -d $dir ]] || exit 0
     find -L "$dir" -maxdepth 3 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
         -not -path '*/.*' -printf '%T@\t%p\n' 2>/dev/null | sort -rn | head -n 300 | cut -f2-
+    ;;
+oldconfig)
+    python3 "$(dirname "$0")/oldconfig.py" "${1:-}" 2>/dev/null || echo '{}'
     ;;
 lock)
     loginctl lock-session 2>/dev/null || qdbus6 org.freedesktop.ScreenSaver /ScreenSaver Lock >/dev/null 2>&1

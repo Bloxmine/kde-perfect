@@ -1,6 +1,6 @@
 # Perfect Menu
 
-A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Steam games, recent files and small widgets.
+A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Steam games, recent files and widgets: its own, and any Plasma widget.
 
 ![Perfect Menu with widgets, pinned apps and the Game Library](docs/screenshot.png)
 
@@ -25,6 +25,7 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
   - Rows are half a tile tall, so a widget can be as small as 1 tile wide and ½ tall.
   - Widgets fill the first gap they fit, so small ones tuck in beside big ones.
   - Click **+** to add a widget. Right-click a widget to resize, move or remove it.
+  - **Any Plasma widget** fits in the grid too: click **+** → **Plasma Widget…** and pick one, such as the analog clock, sticky notes or a system monitor. Right-click it → *Configure Widget…* for its own settings. Some widgets show a small view until their tile is big enough, as they do on the desktop.
 - **Game Library:** your games as large cards with full banner art and logos, most recently played first.
   - From Steam, non-Steam games you added to Steam, Heroic (Epic, GOG, Amazon), Lutris, Bottles and itch.
   - Chips filter it: installed, recently played, favourites, all, or one store. Steam games you own but haven't installed show greyed out, with *Install*.
@@ -161,7 +162,7 @@ On a Steam Deck in desktop mode, Steam's desktop layout already turns the contro
 
 ## How it works
 
-The menu is a QML Plasma widget (plasmoid). It uses the same app, favourites, search and session models as Kickoff, so it behaves like a built-in launcher.
+The menu is a QML Plasma widget (plasmoid). It uses the same app, favourites, search and session models as Kickoff, so it behaves like a built-in launcher. It is a *containment*, a widget that can hold other widgets, like the system tray: that is how Plasma widgets can live in its grid. Version 0.6 made it one; settings saved by 0.5 and older are moved over the first time it starts.
 
 The widgets use the same back ends as Plasma's own applets:
 
@@ -175,7 +176,6 @@ A small shell helper (`contents/code/perfect.sh`) reads what QML can't read on i
 
 ## Plans
 
-- Real Plasma widgets inside the widget grid, alongside the built-in ones
 - Drag-and-drop to reorder widgets
 
 ## License

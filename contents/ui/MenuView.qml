@@ -16,8 +16,8 @@ FocusScope {
 
     readonly property bool compact: cfg.compactMode
     // the work area of the screen the menu is on (falls back to the whole screen)
-    readonly property rect area: menu.availableScreenRect && menu.availableScreenRect.width > 0
-                                 ? menu.availableScreenRect : Qt.rect(0, 0, Screen.width, Screen.height)
+    readonly property rect area: menu.screenArea.width > 0
+                                 ? menu.screenArea : Qt.rect(0, 0, Screen.width, Screen.height)
     readonly property bool fullScreen: cfg.fullScreen === 1
                                        || (cfg.fullScreen === 2 && area.width > 0 && area.width <= 1440 && area.height <= 900)
     // room for the popup's frame and the gap to the panel
