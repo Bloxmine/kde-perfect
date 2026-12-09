@@ -15,6 +15,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        radius: Kirigami.Units.cornerRadius * 2   // same as the tile
         color: "#f5d76e"
         opacity: 0.12
     }

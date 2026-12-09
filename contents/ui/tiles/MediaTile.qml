@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.private.mpris as Mpris
 import org.kde.kirigami as Kirigami
+import org.kde.kirigami.primitives as KirigamiPrimitives
 
 // Whatever is playing (any MPRIS player: Spotify, Firefox, Elisa, Steam…), with the album
 // art blurred behind it. ½ tall: one row of title + buttons · 1 tall: art, title, artist, buttons
@@ -22,21 +23,37 @@ Item {
 
     function activate() { if (hasPlayer && player.canControl) player.PlayPause() }
 
-    // blurred cover behind it: the art decoded tiny and stretched (no shader needed)
-    Image {
+    // blurred cover behind it: the art decoded tiny and stretched, cut to the tile's round corners
+    Item {
+        id: blurred
         anchors.fill: parent
-        source: tile.art
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        sourceSize.width: 12
-        sourceSize.height: 12
-        smooth: true
-        opacity: status === Image.Ready ? 0.55 : 0
+        visible: false
+        layer.enabled: true
+        // the software renderer stores layers the other way up than the GPU renderers
+        layer.textureMirroring: GraphicsInfo.api === GraphicsInfo.Software ? ShaderEffectSource.NoMirroring : ShaderEffectSource.MirrorVertically
+        Image {
+            id: blurredArt
+            anchors.fill: parent
+            source: tile.art
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            sourceSize.width: 12
+            sourceSize.height: 12
+            smooth: true
+        }
+    }
+    KirigamiPrimitives.ShadowedTexture {
+        anchors.fill: parent
+        source: blurred
+        radius: Kirigami.Units.cornerRadius * 2   // same as the tile
+        color: "transparent"
+        opacity: blurredArt.status === Image.Ready ? 0.55 : 0
         Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
     }
     Rectangle {
         anchors.fill: parent
         visible: tile.art !== ""
+        radius: Kirigami.Units.cornerRadius * 2   // same as the tile
         color: Qt.rgba(0, 0, 0, 0.25)
     }
 

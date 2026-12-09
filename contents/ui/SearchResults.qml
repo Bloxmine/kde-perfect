@@ -20,7 +20,10 @@ FocusScope {
 
     onActiveFocusChanged: if (activeFocus) { list.forceActiveFocus(); if (list.currentIndex < 0) list.currentIndex = 0 }
 
+    // the scroll bar fades out when not in use
+    AutoHide { view: resultsScroll }
     PlasmaComponents.ScrollView {
+        id: resultsScroll
         anchors.fill: parent
         PlasmaComponents.ScrollBar.horizontal.policy: PlasmaComponents.ScrollBar.AlwaysOff
 

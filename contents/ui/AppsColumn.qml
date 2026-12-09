@@ -39,7 +39,10 @@ FocusScope {
             color: Kirigami.Theme.textColor
         }
 
+        // the scroll bar fades out when not in use
+        AutoHide { view: appsScroll }
         PlasmaComponents.ScrollView {
+            id: appsScroll
             Layout.fillWidth: true
             Layout.fillHeight: true
             PlasmaComponents.ScrollBar.horizontal.policy: PlasmaComponents.ScrollBar.AlwaysOff

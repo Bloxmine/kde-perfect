@@ -50,6 +50,8 @@ FocusScope {
             onFocusSearch: pane.showSearchField ? pane.focusSearchField() : pane.focusSearch()
         }
 
+        // the scroll bar fades out when not in use
+        AutoHide { view: scroll }
         PlasmaComponents.ScrollView {
             id: scroll
             visible: !pane.menu.searching

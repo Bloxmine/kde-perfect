@@ -60,6 +60,7 @@ Item {
     // a hint of the sky behind the tile
     Rectangle {
         anchors.fill: parent
+        radius: Kirigami.Units.cornerRadius * 2   // same as the tile
         opacity: 0.35
         gradient: Gradient {
             GradientStop { position: 0; color: tile.skyColor() }

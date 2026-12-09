@@ -257,7 +257,8 @@ Section {
                         anchors.centerIn: parent
                         spacing: Kirigami.Units.smallSpacing
                         Kirigami.Icon {
-                            source: "media-playback-start"
+                            // the theme's monochrome play arrow (a full-colour icon drawn as a mask is just a blob)
+                            source: library.menu.sym("media-playback-start-symbolic")
                             implicitWidth: Kirigami.Units.iconSizes.small
                             implicitHeight: implicitWidth
                             color: Kirigami.Theme.highlightedTextColor
