@@ -19,6 +19,11 @@
 #   perfect.sh picture DIR NAME... -> the first DIR/NAME.{jpg,jpeg,png,webp} that exists
 #   perfect.sh wallpaper    -> the desktop wallpaper picture of the first screen (a file path)
 #   perfect.sh gamepads     -> how many game controllers are connected
+#   perfect.sh gamepad ARGS -> wait for one game controller action (gamepad.py)
+#   perfect.sh inputmethod  -> the on-screen keyboard KWin uses, if any
+#   perfect.sh opengames    -> open the menu on its Games page (for a keyboard shortcut)
+#   perfect.sh takegamesflag -> prints 1 once after opengames, else 0
+#   perfect.sh gameslauncher -> add "Game Library" to the apps, to give it a shortcut
 #   perfect.sh disks        -> drives and partitions as lsblk JSON
 #   perfect.sh mount DEV / unmount DEV / eject DEV -> through UDisks, as the user
 #   perfect.sh photos [DIR] -> pictures in DIR (default: Steam screenshots, else ~/Pictures),
@@ -237,6 +242,37 @@ gamepads)
     n=0
     for j in /dev/input/js*; do [[ -e $j ]] && n=$((n + 1)); done
     echo "$n"
+    ;;
+gamepad)
+    here=$(dirname "$(readlink -f "$0")")
+    command -v python3 >/dev/null && exec python3 "$here/gamepad.py" "$@"
+    echo nodevice
+    ;;
+inputmethod)
+    kreadconfig6 --file kwinrc --group Wayland --key InputMethod 2>/dev/null
+    ;;
+opengames)
+    flag=${XDG_RUNTIME_DIR:-/tmp}/perfectmenu-open-games
+    touch "$flag"
+    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.activateLauncherMenu >/dev/null 2>&1 ||
+        qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.activateLauncherMenu >/dev/null 2>&1
+    ;;
+takegamesflag)
+    flag=${XDG_RUNTIME_DIR:-/tmp}/perfectmenu-open-games
+    # only a fresh one counts (the shortcut was used just now)
+    if [[ -f $flag ]] && (( $(date +%s) - $(stat -c %Y "$flag") < 5 )); then echo 1; else echo 0; fi
+    rm -f "$flag"
+    ;;
+gameslauncher)
+    dir=${XDG_DATA_HOME:-$HOME/.local/share}/applications
+    mkdir -p "$dir"
+    self=$(readlink -f "$0")
+    {
+        printf '[Desktop Entry]\nType=Application\nName=Game Library\nComment=Open Perfect Menu on its Games page\n'
+        printf 'Icon=input-gaming\nExec=bash "%s" opengames\nCategories=Game;\nNoDisplay=false\n' "${self//\"/\\\"}"
+    } > "$dir/perfectmenu-game-library.desktop"
+    command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1
+    echo perfectmenu-game-library.desktop
     ;;
 disks)
     lsblk -J -b -o NAME,PATH,LABEL,FSTYPE,MOUNTPOINTS,SIZE,FSAVAIL,FSUSED,RM,HOTPLUG,TYPE,TRAN,MODEL,VENDOR 2>/dev/null

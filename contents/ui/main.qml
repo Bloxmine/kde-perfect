@@ -30,17 +30,58 @@ PlasmoidItem {
             loadGames()      // things that can change while the menu is closed
             loadWallpaper()
             choosePage()
-        } else searchText = ""
+        } else {
+            searchText = ""
+            keyboardOpen = false
+        }
     }
 
     // ---- pages and looks -------------------------------------------------------
     // the page shown on the right: 0 = Home, 1 = Games (see RightPane)
     property int currentPage: cfg.startPage === 2 ? 1 : cfg.startPage === 1 ? 0 : cfg.lastPage
     function choosePage() {
+        if (pendingPage >= 0) { currentPage = pendingPage; pendingPage = -1; return }
         if (cfg.startPage === 1) currentPage = 0
         else if (cfg.startPage === 2) currentPage = 1
         else if (cfg.startPage === 3) run(["gamepads"], out => currentPage = Number(out.trim()) > 0 ? 1 : 0)
+        // opened by the Game Library shortcut (perfect.sh opengames)
+        run(["takegamesflag"], out => { if (out.trim() === "1") currentPage = 1 })
     }
+    // open the menu on a page (long-press or middle-click on the panel button: Games)
+    property int pendingPage: -1
+    function openOnPage(p) {
+        if (expanded) { currentPage = p; return }
+        pendingPage = p
+        expanded = true
+    }
+
+    // ---- game controller and on-screen keyboard --------------------------------
+    // While the menu is open, a helper waits for one controller action at a time (see
+    // gamepad.py); MenuView turns them into key presses.
+    signal gamepadAction(string action)
+    property bool keyboardOpen: false
+    property bool systemKeyboard: false      // KWin shows its own on-screen keyboard on touch
+    readonly property bool padActive: expanded && cfg.gamepad
+    onPadActiveChanged: if (padActive) padRead("")
+    property bool padReading: false
+    property int padStreak: 0                // the same direction repeated: faster repeats
+    function padRead(held) {
+        if (padReading || !padActive) return
+        padReading = true
+        const started = Date.now()
+        const dir = ["up", "down", "left", "right"].indexOf(held) >= 0
+        run(["gamepad", "1500"].concat(dir ? [held, padStreak > 0 ? "70" : "350"] : []), out => {
+            padReading = false
+            const a = out.trim()
+            if (!padActive) return
+            // no controller, or no Python: look again in a while
+            if (a === "nodevice" || (!a && Date.now() - started < 300)) { padRetry.restart(); return }
+            padStreak = a && a === held ? padStreak + 1 : 0
+            if (a) gamepadAction(a)
+            padRead(a)
+        })
+    }
+    Timer { id: padRetry; interval: 3000; onTriggered: root.padRead("") }
     readonly property bool animate: cfg.animations && Kirigami.Units.longDuration > 1
     // colours of the desktop wallpaper, when asked for
     property string wallpaper: ""
@@ -234,6 +275,7 @@ PlasmoidItem {
         if (cfg.debugSearch) searchText = cfg.debugSearch
         symTimer.start()
         loadWallpaper()
+        run(["inputmethod"], out => systemKeyboard = out.trim() !== "")
     }
 
     // ---- monochrome icons ----------------------------------------------------
@@ -420,5 +462,38 @@ PlasmoidItem {
     // a button in a panel; the menu itself when placed on the desktop
     readonly property bool inPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal || Plasmoid.formFactor === PlasmaCore.Types.Vertical
     preferredRepresentation: inPanel ? compactRepresentation : fullRepresentation
+    // the panel button: click opens the menu; long-press or middle-click opens it on Games
+    compactRepresentation: MouseArea {
+        id: button
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+        property bool wasExpanded: false
+        property bool held: false
+        onPressed: { wasExpanded = root.expanded; held = false }
+        onPressAndHold: { held = true; root.openOnPage(1) }
+        onClicked: mouse => {
+            if (held) return
+            if (mouse.button === Qt.MiddleButton) root.openOnPage(1)
+            else root.expanded = !wasExpanded
+        }
+        // square in a panel, like Plasma's own buttons
+        Layout.minimumWidth: Plasmoid.formFactor === PlasmaCore.Types.Horizontal ? height : 0
+        Layout.minimumHeight: Plasmoid.formFactor === PlasmaCore.Types.Vertical ? width : 0
+        activeFocusOnTab: true
+        Keys.onPressed: event => {
+            if ([Qt.Key_Space, Qt.Key_Enter, Qt.Key_Return, Qt.Key_Select].indexOf(event.key) >= 0) {
+                root.expanded = !root.expanded
+                event.accepted = true
+            }
+        }
+        Accessible.role: Accessible.Button
+        Accessible.name: Plasmoid.title
+        Accessible.description: toolTipSubText
+        Kirigami.Icon {
+            anchors.fill: parent
+            source: Plasmoid.icon
+            active: button.containsMouse
+        }
+    }
     fullRepresentation: MenuView { menu: root }
 }

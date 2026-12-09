@@ -38,6 +38,11 @@ FocusScope {
             }
             Keys.onReturnPressed: column.menu.activateFirstResult()
             Keys.onEnterPressed: column.menu.activateFirstResult()
+            // a tap with a finger brings up the on-screen keyboard (unless KWin has its own)
+            TapHandler {
+                acceptedDevices: PointerDevice.TouchScreen
+                onTapped: if (column.menu.cfg.touchKeyboard && !column.menu.systemKeyboard) column.menu.keyboardOpen = true
+            }
         }
 
         RecentSearches {

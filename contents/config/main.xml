@@ -37,6 +37,11 @@
     <entry name="lastPage" type="Int"><default>0</default></entry>
     <!-- compact: the right-hand pane only, with search on top and power at the bottom -->
     <entry name="compactMode" type="Bool"><default>false</default></entry>
+    <!-- read game controllers directly (/dev/input/js*) while the menu is open -->
+    <entry name="gamepad" type="Bool"><default>false</default></entry>
+    <!-- show our on-screen keyboard when the search field is tapped on a touch screen
+         (not when KWin has an on-screen keyboard of its own) -->
+    <entry name="touchKeyboard" type="Bool"><default>true</default></entry>
     <!-- fill the screen: 0 = never, 1 = always, 2 = on small screens (Steam Deck and the like) -->
     <entry name="fullScreen" type="Int"><default>0</default></entry>
   </group>

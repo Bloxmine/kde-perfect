@@ -64,6 +64,11 @@ FocusScope {
             Keys.onDownPressed: results.forceActiveFocus()
             Keys.onReturnPressed: pane.menu.activateFirstResult()
             Keys.onEnterPressed: pane.menu.activateFirstResult()
+            // a tap with a finger brings up the on-screen keyboard (unless KWin has its own)
+            TapHandler {
+                acceptedDevices: PointerDevice.TouchScreen
+                onTapped: if (pane.menu.cfg.touchKeyboard && !pane.menu.systemKeyboard) pane.menu.keyboardOpen = true
+            }
         }
 
         RecentSearches {

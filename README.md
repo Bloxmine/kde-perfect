@@ -46,7 +46,9 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
   - **Full screen:** the menu fills the screen, always or on small screens such as the Steam Deck's.
   - **Wallpaper colours:** take the highlight and tint colour from your desktop wallpaper.
   - **Frosted or flat** widget tiles, and animations: the menu slides in, tiles fade in one after another, and taps ripple. They follow Plasma's animation speed and can be turned off.
-- **Every input:** works with the mouse, touch (long-press for menus), the keyboard and, through Steam Input's desktop layout, a gamepad. See [Keyboard](#keyboard).
+- **Every input:** works with the mouse, touch (long-press for menus), the keyboard and a game controller. See [Keyboard](#keyboard) and [Game controllers](#game-controllers).
+  - An on-screen keyboard for the search: press Y on a controller, or tap the search field on a touch screen (unless Plasma's own on-screen keyboard is on).
+  - Long-press or middle-click the panel button to open the menu on the Games page. For a keyboard shortcut, click *Add “Game Library” Launcher* in the settings and give it a shortcut such as Meta+G. (Meta on its own opens the menu as usual; Plasma only reports Meta when it is let go, so holding it can't be told apart.)
 
 ### Widgets
 
@@ -136,7 +138,24 @@ kpackagetool6 -t Plasma/Applet -r io.github.bloxmine.perfectmenu
 | Enter / Space on a game card | Opens the game's details (Play is selected). Ctrl+Enter plays right away |
 | Esc | Closes game details, clears the search, then closes the menu |
 
-On a Steam Deck in desktop mode, Steam Input's default desktop layout maps the sticks and buttons to the mouse and keys above.
+On a Steam Deck in desktop mode, Steam Input's default desktop layout maps the sticks and buttons to the mouse and keys above. See also [Game controllers](#game-controllers).
+
+## Game controllers
+
+Turn on **Configure → General → Game controllers** and the menu reads controllers itself while it is open (through `/dev/input/js*`, no extra software). It understands Xbox-style and PlayStation-style controllers and the Steam Deck's own.
+
+| Button | Does |
+|---|---|
+| D-pad / left stick | Moves (hold to repeat) |
+| A | Opens, plays, presses |
+| B | Back: closes details, clears the search, closes the menu |
+| X | Options (the right-click menu) |
+| Y | On-screen keyboard |
+| LB / RB | Home and Games pages |
+| View / Select | Next area (like Tab) |
+| Menu / Start | Closes the menu |
+
+On a Steam Deck in desktop mode, Steam's desktop layout already turns the controls into mouse and keys. If both are on, a press can count twice, so use one or the other.
 
 ## How it works
 
@@ -150,7 +169,7 @@ The widgets use the same back ends as Plasma's own applets:
 - Plasma's notification, Night Light and power profile services for the other toggles
 - PulseAudio/PipeWire and PowerDevil for volume and brightness, KDE Connect for your phone, Klipper for the clipboard, UDisks for drives, and Plasma's calendar plugins for the agenda
 
-A small shell helper (`contents/code/perfect.sh`) reads what QML can't read on its own. It finds Steam's library folders, app manifests, cached art, play time from `localconfig.vdf` and Steam's cached store data (description, developers, achievements). It also finds weather pictures. Nothing is sent anywhere, apart from the optional hourly forecast and the news feeds you add. Achievement icons are loaded from Steam's servers, like in the Steam client.
+A small shell helper (`contents/code/perfect.sh`) reads what QML can't read on its own; `games.py` lists games from every launcher and `gamepad.py` reads controllers. It finds Steam's library folders, app manifests, cached art, play time from `localconfig.vdf` and Steam's cached store data (description, developers, achievements). It also finds weather pictures. Nothing is sent anywhere, apart from the optional hourly forecast and the news feeds you add. Achievement icons are loaded from Steam's servers, like in the Steam client.
 
 ## Plans
 

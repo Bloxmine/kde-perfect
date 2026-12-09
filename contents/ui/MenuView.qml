@@ -135,6 +135,46 @@ FocusScope {
         }
     }
 
+    // on-screen keyboard for the search (controller Y, or a tap on the search field)
+    OnScreenKeyboard {
+        id: osk
+        menu: view.menu
+        visible: view.menu.keyboardOpen
+        z: 50
+        width: Math.min(view.width - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 34)
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Kirigami.Units.largeSpacing
+        onVisibleChanged: if (visible) forceActiveFocus()
+        onDone: { view.menu.keyboardOpen = false; view.focusSearch() }
+    }
+
+    // game controller → the keys the menu already understands
+    Loader {
+        id: padKeys
+        active: view.cfg.gamepad
+        source: "GamepadKeys.qml"
+    }
+    function gamepad(action) {
+        // only into this window, and only while it has the focus
+        if (!view.Window.active || !padKeys.item) return
+        const keys = padKeys.item
+        switch (action) {
+        case "up": keys.click(Qt.Key_Up); break
+        case "down": keys.click(Qt.Key_Down); break
+        case "left": keys.click(Qt.Key_Left); break
+        case "right": keys.click(Qt.Key_Right); break
+        case "a": keys.click(Qt.Key_Return); break
+        case "b": keys.click(Qt.Key_Escape); break
+        case "x": keys.click(Qt.Key_Menu); break
+        case "y": view.menu.keyboardOpen = !view.menu.keyboardOpen; if (!view.menu.keyboardOpen) view.focusSearch(); break
+        case "lb": rightPane.setPage(rightPane.page - 1); break
+        case "rb": rightPane.setPage(rightPane.page + 1); break
+        case "select": keys.click(Qt.Key_Tab); break
+        case "start": view.menu.close(); break
+        }
+    }
+
     // where drags of apps start from (see AppDrag.qml)
     Item {
         id: dragSource
@@ -167,6 +207,7 @@ FocusScope {
 
     Connections {
         target: view.menu
+        function onGamepadAction(action) { view.gamepad(action) }
         function onExpandedChanged() {
             if (!view.menu.expanded) return
             view.focusSearch()
