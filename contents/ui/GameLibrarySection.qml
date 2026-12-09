@@ -175,6 +175,7 @@ Section {
             Accessible.name: modelData.name
 
             HoverHandler { id: hover }
+            Appear { menu: library.menu; target: card; index: card.index }
             // click: details · click the Play badge or double-click: play
             TapHandler {
                 onTapped: (point) => {
@@ -302,6 +303,7 @@ Section {
                 scale: card.lit ? 1.0 : 0.97
                 Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration } }
 
+                Ripple { menu: library.menu; color: "white" }
                 Rectangle {   // focus ring
                     anchors.fill: parent
                     color: "transparent"

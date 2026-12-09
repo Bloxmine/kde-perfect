@@ -1,67 +1,137 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 
 import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 
 // The popup: [rail | search + all apps | sections or search results]
+// Compact: the sections only, with search on top and account/power at the bottom.
+// Full screen: as big as the screen allows (Steam Deck mode).
 FocusScope {
     id: view
     required property var menu
     readonly property var cfg: menu.cfg
 
-    Layout.preferredWidth: Kirigami.Units.gridUnit * cfg.popupWidth
-    Layout.preferredHeight: Kirigami.Units.gridUnit * cfg.popupHeight
-    Layout.minimumWidth: Kirigami.Units.gridUnit * 30
+    readonly property bool compact: cfg.compactMode
+    // the work area of the screen the menu is on (falls back to the whole screen)
+    readonly property rect area: menu.availableScreenRect && menu.availableScreenRect.width > 0
+                                 ? menu.availableScreenRect : Qt.rect(0, 0, Screen.width, Screen.height)
+    readonly property bool fullScreen: cfg.fullScreen === 1
+                                       || (cfg.fullScreen === 2 && area.width > 0 && area.width <= 1440 && area.height <= 900)
+    // room for the popup's frame and the gap to the panel
+    readonly property real frame: Kirigami.Units.gridUnit * 1.5
+
+    Layout.preferredWidth: fullScreen ? area.width - frame
+                         : Kirigami.Units.gridUnit * (compact ? Math.max(30, cfg.popupWidth - 20) : cfg.popupWidth)
+    Layout.preferredHeight: fullScreen ? area.height - frame : Kirigami.Units.gridUnit * cfg.popupHeight
+    Layout.minimumWidth: Kirigami.Units.gridUnit * (compact ? 22 : 30)
     Layout.minimumHeight: Kirigami.Units.gridUnit * 24
+
+    // the wallpaper's colour for selections and highlights, when asked for. Plasma's theme only
+    // hands a changed colour down to the items inside when the menu stops inheriting its own.
+    // (the menu's own item keeps the Plasma style's colour to fall back to)
+    Kirigami.Theme.inherit: !menu.hasWallpaperColors
+    Kirigami.Theme.highlightColor: menu.hasWallpaperColors ? menu.wallpaperAccent : menu.Kirigami.Theme.highlightColor
+    Kirigami.Theme.focusColor: menu.hasWallpaperColors ? menu.wallpaperAccent : menu.Kirigami.Theme.focusColor
+    Kirigami.Theme.hoverColor: menu.hasWallpaperColors ? menu.wallpaperAccent : menu.Kirigami.Theme.hoverColor
+    // …and the rest as they are
+    Kirigami.Theme.textColor: menu.Kirigami.Theme.textColor
+    Kirigami.Theme.disabledTextColor: menu.Kirigami.Theme.disabledTextColor
+    Kirigami.Theme.highlightedTextColor: menu.Kirigami.Theme.highlightedTextColor
+    Kirigami.Theme.backgroundColor: menu.Kirigami.Theme.backgroundColor
+    Kirigami.Theme.alternateBackgroundColor: menu.Kirigami.Theme.alternateBackgroundColor
+    Kirigami.Theme.activeTextColor: menu.Kirigami.Theme.activeTextColor
+    Kirigami.Theme.linkColor: menu.Kirigami.Theme.linkColor
+    Kirigami.Theme.visitedLinkColor: menu.Kirigami.Theme.visitedLinkColor
+    Kirigami.Theme.negativeTextColor: menu.Kirigami.Theme.negativeTextColor
+    Kirigami.Theme.neutralTextColor: menu.Kirigami.Theme.neutralTextColor
+    Kirigami.Theme.positiveTextColor: menu.Kirigami.Theme.positiveTextColor
 
     // optional colour over the Plasma style's (blurred) popup background
     Rectangle {
         anchors.fill: parent
         anchors.margins: -Kirigami.Units.smallSpacing
         radius: Kirigami.Units.cornerRadius
-        color: view.cfg.tintColor
+        color: view.menu.hasWallpaperColors ? view.menu.wallpaperTint : view.cfg.tintColor
         opacity: view.cfg.tintOpacity / 100
         visible: view.cfg.tintOpacity > 0
     }
 
-    RowLayout {
+    ColumnLayout {
+        id: body
         anchors.fill: parent
         spacing: 0
+        transform: Translate { id: lift }
 
-        NavRail {
-            menu: view.menu
-            Layout.fillHeight: true
-        }
-
-        AppsColumn {
-            id: apps
-            menu: view.menu
-            visible: view.cfg.showAppsColumn
-            Layout.fillHeight: true
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 15
-            onMoveRight: rightPane.forceActiveFocus()
-        }
-
-        Rectangle {
-            visible: apps.visible
-            Layout.fillHeight: true
-            Layout.topMargin: Kirigami.Units.largeSpacing
-            Layout.bottomMargin: Kirigami.Units.largeSpacing
-            implicitWidth: 1
-            color: Kirigami.Theme.textColor
-            opacity: 0.15
-        }
-
-        RightPane {
-            id: rightPane
-            menu: view.menu
+        RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            // without the apps column the search field lives here
-            showSearchField: !view.cfg.showAppsColumn
-            onFocusSearch: view.focusSearch()
+            spacing: 0
+
+            NavRail {
+                menu: view.menu
+                visible: !view.compact
+                Layout.fillHeight: true
+            }
+
+            AppsColumn {
+                id: apps
+                menu: view.menu
+                visible: view.cfg.showAppsColumn && !view.compact
+                Layout.fillHeight: true
+                Layout.preferredWidth: Kirigami.Units.gridUnit * (view.fullScreen ? 18 : 15)
+                onMoveRight: rightPane.forceActiveFocus()
+            }
+
+            Rectangle {
+                visible: apps.visible
+                Layout.fillHeight: true
+                Layout.topMargin: Kirigami.Units.largeSpacing
+                Layout.bottomMargin: Kirigami.Units.largeSpacing
+                implicitWidth: 1
+                color: Kirigami.Theme.textColor
+                opacity: 0.15
+            }
+
+            RightPane {
+                id: rightPane
+                menu: view.menu
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                // without the apps column the search field lives here
+                showSearchField: !apps.visible
+                onFocusSearch: view.focusSearch()
+            }
+        }
+
+        // compact: account, power and settings along the bottom
+        Rectangle {
+            visible: view.compact
+            Layout.fillWidth: true
+            implicitHeight: footer.implicitHeight + Kirigami.Units.smallSpacing * 2
+            color: Qt.rgba(0, 0, 0, 0.12)
+            radius: Kirigami.Units.cornerRadius
+            SystemButtons {
+                id: footer
+                menu: view.menu
+                vertical: false
+                anchors.fill: parent
+                anchors.margins: Kirigami.Units.smallSpacing
+                anchors.leftMargin: Kirigami.Units.largeSpacing
+            }
+        }
+    }
+
+    // slide up and fade in on opening
+    SequentialAnimation {
+        id: openAnim
+        PropertyAction { target: body; property: "opacity"; value: 0 }
+        PropertyAction { target: lift; property: "y"; value: Kirigami.Units.gridUnit }
+        ParallelAnimation {
+            NumberAnimation { target: body; property: "opacity"; to: 1; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
+            NumberAnimation { target: lift; property: "y"; to: 0; duration: Kirigami.Units.longDuration * 1.5; easing.type: Easing.OutCubic }
         }
     }
 
@@ -78,12 +148,15 @@ FocusScope {
         else rightPane.focusSearchField()
     }
 
-    // typing anywhere searches; Esc clears the search, then closes
+    // typing anywhere searches; Esc clears the search, then closes; Ctrl+Page Up/Down: pages
     Keys.priority: Keys.AfterItem
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Escape) {
             if (menu.searching) menu.searchText = ""
             else menu.close()
+            event.accepted = true
+        } else if ((event.modifiers & Qt.ControlModifier) && (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp)) {
+            rightPane.setPage(rightPane.page + (event.key === Qt.Key_PageDown ? 1 : -1))
             event.accepted = true
         } else if (event.text.length && event.text.trim().length && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
             menu.searchText += event.text
@@ -95,13 +168,14 @@ FocusScope {
     Connections {
         target: view.menu
         function onExpandedChanged() {
-            if (view.menu.expanded) view.focusSearch()
+            if (!view.menu.expanded) return
+            view.focusSearch()
+            if (view.menu.animate) openAnim.restart()
         }
     }
     Component.onCompleted: {
         menu.dragSource = dragSource
         focusSearch()
-        console.log("perfectmenu: debugGrabPath", cfg.debugGrabPath)
         if (cfg.debugGrabPath) grabTimer.start()
     }
 

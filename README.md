@@ -40,7 +40,12 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
   - The power menu has lock, log out, sleep, restart and shut down.
   - On a Steam Deck or SteamOS-style system it also has *Switch to Game Mode*.
 - **Your icon theme:** icons come from your icon theme. The buttons around the menu use your theme's monochrome (symbolic) icons. Where the theme has none, they use those of the theme it builds on (Oxygen, for example, falls back to Breeze), drawn in your Plasma text colour.
+- **Home and Games pages:** your games and game widgets get a page of their own. Switch with the tabs at the top, by swiping sideways on a touch screen, or with Ctrl+Page Up/Down. The menu can open on the page you used last, always on one of them, or on Games when a game controller is connected. Choose which sections go where, or turn pages off.
 - **Your layout:** reorder, hide or collapse sections. Set the menu size, how many items show before *More*, the panel icon, a tint colour and the tile background.
+  - **Compact:** only the sections, with search at the top and your account, power and settings along the bottom.
+  - **Full screen:** the menu fills the screen, always or on small screens such as the Steam Deck's.
+  - **Wallpaper colours:** take the highlight and tint colour from your desktop wallpaper.
+  - **Frosted or flat** widget tiles, and animations: the menu slides in, tiles fade in one after another, and taps ripple. They follow Plasma's animation speed and can be turned off.
 - **Every input:** works with the mouse, touch (long-press for menus), the keyboard and, through Steam Input's desktop layout, a gamepad. See [Keyboard](#keyboard).
 
 ### Widgets
@@ -125,6 +130,7 @@ kpackagetool6 -t Plasma/Applet -r io.github.bloxmine.perfectmenu
 | ↑ ↓ ← → | Move around lists and grids. From the search field, ↓ enters the results |
 | Tab | Moves between sections |
 | Menu key | Opens the right-click menu of the selected item |
+| Ctrl + Page Up / Page Down | Switches between the Home and Games pages |
 | Ctrl + arrows | Moves a pinned app or widget |
 | Delete | Removes the selected widget |
 | Enter / Space on a game card | Opens the game's details (Play is selected). Ctrl+Enter plays right away |

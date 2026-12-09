@@ -11,6 +11,8 @@ Section {
     id: section
     key: "widgets"
     title: i18n("Widgets")
+    // the config entry holding the list: "widgets" (Home page) or "gamingWidgets" (Games page)
+    property string listKey: "widgets"
 
     // type → name, icon and the sizes it supports ([columns, half-rows])
     readonly property var registry: ({
@@ -60,11 +62,11 @@ Section {
     // ---- the list in the config, as objects ----------------------------------
     readonly property var widgets: {
         try {
-            const list = JSON.parse(menu.cfg.widgets || "[]")
+            const list = JSON.parse(menu.cfg[listKey] || "[]")
             return Array.isArray(list) ? list.filter(w => w && registry[w.type]) : []
         } catch (e) { return [] }
     }
-    function save(list) { menu.cfg.widgets = JSON.stringify(list) }
+    function save(list) { menu.cfg[listKey] = JSON.stringify(list) }
     function addWidget(type) {
         const s = registry[type].sizes
         const size = s.find(x => x[0] === 2 && x[1] === 2) || s[0]
@@ -174,14 +176,27 @@ Section {
                 Accessible.role: Accessible.Pane
                 Accessible.name: info ? info.name : ""
 
+                Appear { menu: section.menu; target: tile; index: tile.index }
+
                 Rectangle {
                     id: bg
+                    readonly property bool frosted: section.menu.cfg.tileStyle === 1
+                    readonly property real strength: section.menu.cfg.tileOpacity / 100
                     anchors.fill: parent
                     radius: Kirigami.Units.cornerRadius * 2
-                    color: Qt.alpha(Kirigami.Theme.textColor, section.menu.cfg.tileOpacity / 100)
-                    border.width: tile.activeFocus ? 2 : 0
-                    border.color: Kirigami.Theme.highlightColor
+                    color: Qt.alpha(Kirigami.Theme.textColor, strength)
+                    // frosted glass: lighter at the top, with a thin bright rim
+                    gradient: frosted ? frost : null
+                    Gradient {
+                        id: frost
+                        GradientStop { position: 0; color: Qt.alpha(Kirigami.Theme.textColor, bg.strength * 1.6 + 0.04) }
+                        GradientStop { position: 1; color: Qt.alpha(Kirigami.Theme.textColor, bg.strength * 0.6) }
+                    }
+                    border.width: tile.activeFocus ? 2 : frosted ? 1 : 0
+                    border.color: tile.activeFocus ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, 0.16)
                     clip: true
+
+                    Ripple { menu: section.menu }
 
                     Loader {
                         id: content

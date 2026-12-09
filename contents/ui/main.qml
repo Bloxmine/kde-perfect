@@ -26,9 +26,40 @@ PlasmoidItem {
     property string searchText: ""
     readonly property bool searching: searchText.length > 0
     onExpandedChanged: {
-        if (root.expanded) loadGames()      // things that can change while the menu is closed
-        else searchText = ""
+        if (root.expanded) {
+            loadGames()      // things that can change while the menu is closed
+            loadWallpaper()
+            choosePage()
+        } else searchText = ""
     }
+
+    // ---- pages and looks -------------------------------------------------------
+    // the page shown on the right: 0 = Home, 1 = Games (see RightPane)
+    property int currentPage: cfg.startPage === 2 ? 1 : cfg.startPage === 1 ? 0 : cfg.lastPage
+    function choosePage() {
+        if (cfg.startPage === 1) currentPage = 0
+        else if (cfg.startPage === 2) currentPage = 1
+        else if (cfg.startPage === 3) run(["gamepads"], out => currentPage = Number(out.trim()) > 0 ? 1 : 0)
+    }
+    readonly property bool animate: cfg.animations && Kirigami.Units.longDuration > 1
+    // colours of the desktop wallpaper, when asked for
+    property string wallpaper: ""
+    function loadWallpaper() {
+        if (!cfg.wallpaperColors) return
+        run(["wallpaper"], out => wallpaper = out.trim() ? "file://" + out.trim().split("/").map(encodeURIComponent).join("/") : "")
+    }
+    Connections {
+        target: root.cfg
+        function onWallpaperColorsChanged() { root.loadWallpaper() }
+    }
+    Kirigami.ImageColors {
+        id: wallColors
+        source: root.cfg.wallpaperColors ? root.wallpaper : ""
+        onSourceChanged: update()
+    }
+    readonly property bool hasWallpaperColors: cfg.wallpaperColors && wallpaper !== "" && wallColors.palette.length > 0
+    readonly property color wallpaperAccent: wallColors.highlight
+    readonly property color wallpaperTint: wallColors.dominant
 
     // ---- paths & helper ------------------------------------------------------
     readonly property string helper: urlToPath(Qt.resolvedUrl("../code/perfect.sh"))
@@ -202,6 +233,7 @@ PlasmoidItem {
         loadGames()
         if (cfg.debugSearch) searchText = cfg.debugSearch
         symTimer.start()
+        loadWallpaper()
     }
 
     // ---- monochrome icons ----------------------------------------------------
@@ -302,12 +334,16 @@ PlasmoidItem {
         interval: 1500
         onTriggered: root.favoritesModel.addFavorite("applications:" + pending)
     }
-    // add a widget to the grid, e.g. {type: "game", key: "steam:620", w: 2, h: 2}
+    // add a widget to the grid, e.g. {type: "game", key: "steam:620", w: 2, h: 2}:
+    // to the Games page's widgets while that page is shown
     function addWidget(spec) {
+        const games = cfg.usePages && currentPage === 1 && Array.from(cfg.gamesPageSections || []).indexOf("gamewidgets") >= 0
+                      && Array.from(cfg.hiddenSections || []).indexOf("gamewidgets") < 0
+        const key = games ? "gamingWidgets" : "widgets"
         let list = []
-        try { list = JSON.parse(cfg.widgets || "[]") } catch (e) {}
+        try { list = JSON.parse(cfg[key] || "[]") } catch (e) {}
         list.push(spec)
-        cfg.widgets = JSON.stringify(list)
+        cfg[key] = JSON.stringify(list)
     }
 
     // ---- timer widget ----------------------------------------------------------

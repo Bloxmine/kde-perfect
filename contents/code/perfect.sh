@@ -17,6 +17,8 @@
 #   perfect.sh lock         -> lock the screen
 #   perfect.sh exists PATH  -> prints 1 when PATH exists, else 0
 #   perfect.sh picture DIR NAME... -> the first DIR/NAME.{jpg,jpeg,png,webp} that exists
+#   perfect.sh wallpaper    -> the desktop wallpaper picture of the first screen (a file path)
+#   perfect.sh gamepads     -> how many game controllers are connected
 #   perfect.sh disks        -> drives and partitions as lsblk JSON
 #   perfect.sh mount DEV / unmount DEV / eject DEV -> through UDisks, as the user
 #   perfect.sh photos [DIR] -> pictures in DIR (default: Steam screenshots, else ~/Pictures),
@@ -208,6 +210,33 @@ gamedesktop)
     } > "$dir/$id"
     command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1
     printf '%s\n' "$id"
+    ;;
+wallpaper)
+    rc=${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc
+    [[ -f $rc ]] || exit 0
+    # Image= of the desktop on screen 0, else the first one set
+    img=$(awk '
+        /^\[Containments\]\[[0-9]+\]$/ { id = $0; gsub(/[^0-9]/, "", id); next }
+        /^\[Containments\]\[[0-9]+\]\[Wallpaper\]\[org.kde.image\]\[General\]$/ { cur = $0; gsub(/^\[Containments\]\[|\].*$/, "", cur); inwp = 1; next }
+        /^\[/ { inwp = 0; next }
+        id != "" && /^lastScreen=/ { screen[id] = substr($0, 12) }
+        inwp && /^Image=/ { img[cur] = substr($0, 7); order[++n] = cur }
+        END {
+            for (i = 1; i <= n; i++) if (screen[order[i]] == "0") { print img[order[i]]; exit }
+            if (n) print img[order[1]]
+        }' "$rc")
+    img=${img#file://}
+    [[ -n $img ]] || img=/usr/share/wallpapers/Next
+    if [[ -d $img ]]; then
+        # a wallpaper package: its biggest picture
+        img=$(ls -S "$img"/contents/images/* 2>/dev/null | head -n1)
+    fi
+    [[ -f $img ]] && printf '%s\n' "$img"
+    ;;
+gamepads)
+    n=0
+    for j in /dev/input/js*; do [[ -e $j ]] && n=$((n + 1)); done
+    echo "$n"
     ;;
 disks)
     lsblk -J -b -o NAME,PATH,LABEL,FSTYPE,MOUNTPOINTS,SIZE,FSAVAIL,FSUSED,RM,HOTPLUG,TYPE,TRAN,MODEL,VENDOR 2>/dev/null

@@ -20,9 +20,14 @@ KCM.SimpleKCM {
     property alias cfg_gamesShown: gamesSpin.value
     property alias cfg_libraryCardSize: cardSpin.value
     property alias cfg_recentShown: recentSpin.value
+    property alias cfg_usePages: pagesBox.checked
+    property var cfg_gamesPageSections: []
+    property alias cfg_startPage: startCombo.currentIndex
+    property alias cfg_compactMode: compactBox.checked
+    property alias cfg_fullScreen: fullCombo.currentIndex
 
     readonly property var sectionNames: ({
-        widgets: i18n("Widgets"), pinned: i18n("Pinned"), frequent: i18n("Most used"), library: i18n("Game Library (large cards)"),
+        gamewidgets: i18n("Game widgets"), widgets: i18n("Widgets"), pinned: i18n("Pinned"), frequent: i18n("Most used"), library: i18n("Game Library (large cards)"),
         games: i18n("Games (cover grid)"), recent: i18n("Recent")
     })
     // the order, with any section missing from the config added after the one it follows by default
@@ -39,6 +44,12 @@ KCM.SimpleKCM {
     function move(i, d) {
         const o = order.slice(); const t = o[i]; o[i] = o[i + d]; o[i + d] = t
         cfg_sectionOrder = o
+    }
+    function onGamesPage(k) { return Array.from(cfg_gamesPageSections || []).indexOf(k) >= 0 }
+    function setGamesPage(k, on) {
+        const l = Array.from(cfg_gamesPageSections || []).filter(x => x !== k)
+        if (on) l.push(k)
+        cfg_gamesPageSections = l
     }
     function setHidden(k, hidden) {
         const h = Array.from(cfg_hiddenSections || []).filter(x => x !== k)
@@ -82,8 +93,39 @@ KCM.SimpleKCM {
             text: i18n("Show the search field and all-apps list on the left")
         }
         QQC2.CheckBox {
+            id: compactBox
+            text: i18n("Compact: sections only, without the side rail and app list")
+        }
+        QQC2.CheckBox {
             id: newBox
             text: i18n("Mark newly installed apps with a dot")
+        }
+        QQC2.ComboBox {
+            id: fullCombo
+            Kirigami.FormData.label: i18n("Fill the screen:")
+            model: [i18n("Never"), i18n("Always"), i18n("On small screens, like the Steam Deck's")]
+        }
+
+        Item { Kirigami.FormData.isSection: true }
+
+        QQC2.CheckBox {
+            id: pagesBox
+            Kirigami.FormData.label: i18n("Pages:")
+            text: i18n("Split the sections over a Home and a Games page")
+        }
+        QQC2.ComboBox {
+            id: startCombo
+            Kirigami.FormData.label: i18n("Open on:")
+            enabled: pagesBox.checked
+            model: [i18n("The page used last"), i18n("Home"), i18n("Games"), i18n("Games when a game controller is connected")]
+        }
+        QQC2.Label {
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 26
+            visible: pagesBox.checked
+            wrapMode: Text.Wrap
+            font: Kirigami.Theme.smallFont
+            opacity: 0.8
+            text: i18n("Switch pages with the tabs at the top, by swiping sideways on a touch screen, or with Ctrl+Page Up and Ctrl+Page Down. Tick “Games page” below for the sections that go there.")
         }
 
         Item { Kirigami.FormData.isSection: true }
@@ -102,6 +144,12 @@ KCM.SimpleKCM {
                         text: page.sectionNames[modelData]
                         checked: Array.from(page.cfg_hiddenSections || []).indexOf(modelData) < 0
                         onToggled: page.setHidden(modelData, !checked)
+                    }
+                    QQC2.CheckBox {
+                        visible: page.cfg_usePages
+                        text: i18n("Games page")
+                        checked: page.onGamesPage(modelData)
+                        onToggled: page.setGamesPage(modelData, checked)
                     }
                     QQC2.ToolButton {
                         icon.name: "arrow-up"
