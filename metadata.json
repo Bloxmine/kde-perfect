@@ -7,7 +7,7 @@
         "Icon": "start-here-kde-symbolic",
         "Category": "Application Launchers",
         "License": "GPL-2.0-or-later",
-        "Version": "0.4",
+        "Version": "0.5",
         "Website": "https://github.com/Bloxmine/kde-perfect",
         "BugReportUrl": "https://github.com/Bloxmine/kde-perfect/issues",
         "FormFactors": ["horizontal", "vertical"],
