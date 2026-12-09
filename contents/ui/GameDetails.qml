@@ -129,7 +129,7 @@ FocusScope {
                 horizontalAlignment: Image.AlignLeft
                 asynchronous: true
                 sourceSize.height: height * 2
-                visible: source != "" && status !== Image.Error
+                visible: String(source) !== "" && status !== Image.Error
             }
             Kirigami.Heading {
                 Layout.fillWidth: true

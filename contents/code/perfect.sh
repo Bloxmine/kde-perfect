@@ -8,6 +8,8 @@
 #                               playtime, playtime2wks (minutes), size (bytes), lastupdated,
 #                               installdir, cover, header, hero, logo, shot (repeated, newest
 #                               first) and json (Steam's cached store/achievement data, one line)
+#   perfect.sh symicons NAME... -> NAME<TAB>file for each monochrome icon found: from the
+#                               current icon theme if it has one, else from Breeze
 #   perfect.sh open TARGET  -> open a file, folder, URL or .desktop file
 #   perfect.sh exists PATH  -> prints 1 when PATH exists, else 0
 
@@ -113,6 +115,41 @@ steamdetails)
     if [[ -n $user && -f $user/config/librarycache/$id.json ]]; then
         printf 'json\t'; tr -d '\n' < "$user/config/librarycache/$id.json"; printf '\n'
     fi
+    ;;
+symicons)
+    # COLOR NAME...: monochrome icons, from the current icon theme when it has them, else from
+    # the themes it inherits (Oxygen inherits Breeze), else Breeze. Each is copied, drawn in
+    # COLOR, to a cache file with its own name: Plasma looks icons up by file name, so a file
+    # called arrow-down-symbolic.svg would be swapped for the theme's coloured arrow-down.
+    color=$1; shift
+    [[ $color =~ ^#[0-9a-fA-F]{6}$ ]] || exit 2
+    theme=$(kreadconfig6 --group Icons --key Theme 2>/dev/null); theme=${theme:-breeze}
+    bases=("${XDG_DATA_HOME:-$HOME/.local/share}/icons" "$HOME/.icons" /usr/share/icons)
+    themedir() { local b; for b in "${bases[@]}"; do [[ -d $b/$1 ]] && { printf '%s' "$b/$1"; return; }; done; }
+    chain=() t=$theme
+    while [[ -n $t && ${#chain[@]} -lt 6 ]]; do
+        d=$(themedir "$t"); [[ -n $d ]] || break
+        chain+=("$d")
+        t=$(sed -n 's/^Inherits=\([^,]*\).*/\1/p' "$d/index.theme" 2>/dev/null | head -n1)
+        [[ $t == hicolor ]] && break
+    done
+    [[ " ${chain[*]} " == *" /usr/share/icons/breeze "* ]] || chain+=(/usr/share/icons/breeze)
+    out=${XDG_CACHE_HOME:-$HOME/.cache}/perfect-menu/icons/$theme-${color#\#}
+    mkdir -p "$out"
+    for name in "$@"; do
+        [[ $name =~ ^[a-z0-9-]+$ ]] || continue
+        [[ -s $out/pm-$name.svg ]] && { printf '%s\t%s\n' "$name" "$out/pm-$name.svg"; continue; }
+        for d in "${chain[@]}"; do
+            # prefer the 22 px drawing, then any size
+            f=$(find -L "$d" -name "$name.svg" -path '*22*' 2>/dev/null | head -n1)
+            [[ -n $f ]] || f=$(find -L "$d" -name "$name.svg" 2>/dev/null | head -n1)
+            [[ -n $f ]] || continue
+            dest=$out/pm-$name.svg
+            [[ -f $dest ]] || sed "s/color:#232629/color:$color/g; s/fill:#232629/fill:$color/g" "$f" > "$dest"
+            printf '%s\t%s\n' "$name" "$dest"
+            break
+        done
+    done
     ;;
 exists)
     [[ -e $1 ]] && echo 1 || echo 0

@@ -85,6 +85,8 @@ FocusScope {
                     icon.height: Kirigami.Units.iconSizes.medium
                     hoverEnabled: true
                     highlighted: ListView.isCurrentItem
+                    // hovering moves the highlight, like Kickoff
+                    onHoveredChanged: { if (hovered && !list.moving) list.currentIndex = index; else if (!hovered && !list.activeFocus && list.currentIndex === index) list.currentIndex = -1 }
                     PlasmaComponents.ToolTip.text: model.description || ""
                     PlasmaComponents.ToolTip.visible: hovered && !!model.description
                     PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay * 3

@@ -60,6 +60,7 @@ FocusScope {
                 width: ListView.view.width
                 highlighted: ListView.isCurrentItem
                 hoverEnabled: true
+                onHoveredChanged: if (hovered && !list.moving) list.currentIndex = index
                 onClicked: results.menu.trigger(list.model, index)
                 onPressAndHold: ctx.openFor(list.model, index, model.favoriteId, model.actionList)
                 TapHandler {

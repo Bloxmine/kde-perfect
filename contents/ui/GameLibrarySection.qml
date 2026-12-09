@@ -45,13 +45,15 @@ Section {
 
     headerExtras: [
         PlasmaComponents.ToolButton {
-            icon.name: "go-previous"
+            icon.source: library.menu.sym("go-previous-symbolic")
+            icon.color: Kirigami.Theme.textColor
             enabled: !list.atXBeginning
             onClicked: library.page(-1)
             Accessible.name: i18n("Scroll left")
         },
         PlasmaComponents.ToolButton {
-            icon.name: "go-next"
+            icon.source: library.menu.sym("go-next-symbolic")
+            icon.color: Kirigami.Theme.textColor
             enabled: !list.atXEnd
             onClicked: library.page(1)
             Accessible.name: i18n("Scroll right")

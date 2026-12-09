@@ -24,6 +24,10 @@ Rectangle {
         display: PlasmaComponents.AbstractButton.IconOnly
         icon.width: Kirigami.Units.iconSizes.smallMedium
         icon.height: Kirigami.Units.iconSizes.smallMedium
+        icon.color: Kirigami.Theme.textColor
+        // monochrome: `symbol` is a "-symbolic" icon name
+        property string symbol
+        icon.source: symbol ? rail.menu.sym(symbol) : ""
         text: tip
         PlasmaComponents.ToolTip.text: tip
         PlasmaComponents.ToolTip.visible: hovered
@@ -38,18 +42,18 @@ Rectangle {
 
         Repeater {
             model: [
-                { tip: i18n("Home"),      icon: "user-home",            loc: StandardPaths.HomeLocation },
-                { tip: i18n("Desktop"),   icon: "user-desktop",         loc: StandardPaths.DesktopLocation },
-                { tip: i18n("Documents"), icon: "folder-documents",     loc: StandardPaths.DocumentsLocation },
-                { tip: i18n("Pictures"),  icon: "folder-pictures",      loc: StandardPaths.PicturesLocation },
-                { tip: i18n("Music"),     icon: "folder-music",         loc: StandardPaths.MusicLocation },
-                { tip: i18n("Videos"),    icon: "folder-videos",        loc: StandardPaths.MoviesLocation },
-                { tip: i18n("Downloads"), icon: "folder-download",      loc: StandardPaths.DownloadLocation },
+                { tip: i18n("Home"),      icon: "user-home-symbolic",            loc: StandardPaths.HomeLocation },
+                { tip: i18n("Desktop"),   icon: "user-desktop-symbolic",         loc: StandardPaths.DesktopLocation },
+                { tip: i18n("Documents"), icon: "folder-documents-symbolic",     loc: StandardPaths.DocumentsLocation },
+                { tip: i18n("Pictures"),  icon: "folder-pictures-symbolic",      loc: StandardPaths.PicturesLocation },
+                { tip: i18n("Music"),     icon: "folder-music-symbolic",         loc: StandardPaths.MusicLocation },
+                { tip: i18n("Videos"),    icon: "folder-videos-symbolic",        loc: StandardPaths.MoviesLocation },
+                { tip: i18n("Downloads"), icon: "folder-download-symbolic",      loc: StandardPaths.DownloadLocation },
             ]
             delegate: RailButton {
                 required property var modelData
                 tip: modelData.tip
-                icon.name: modelData.icon
+                symbol: modelData.icon
                 onClicked: rail.menu.openUrl(StandardPaths.writableLocation(modelData.loc))
             }
         }
@@ -72,12 +76,12 @@ Rectangle {
 
         RailButton {
             tip: i18n("Power")
-            icon.name: "system-shutdown"
+            symbol: "system-shutdown-symbolic"
             onClicked: powerMenu.popup(this, width, 0)
         }
         RailButton {
             tip: i18n("Settings")
-            icon.name: "configure"
+            symbol: "configure-symbolic"
             onClicked: rail.menu.openTarget("/usr/share/applications/systemsettings.desktop")
         }
     }

@@ -116,6 +116,32 @@ PlasmoidItem {
         run(["exists", "/usr/share/applications/steamos-gamemode.desktop"], out => hasGameMode = out.trim() === "1")
         loadGames()
         if (cfg.debugSearch) searchText = cfg.debugSearch
+        symTimer.start()
+    }
+
+    // ---- monochrome icons ----------------------------------------------------
+    // Your icon theme's own "-symbolic" icons where it has them; for the ones it lacks,
+    // those of the themes it inherits from (Oxygen inherits Breeze). Plasma would otherwise
+    // fall back to the theme's coloured icon. The helper hands back copies in the text colour.
+    readonly property var symNames: [
+        "user-home-symbolic", "user-desktop-symbolic", "folder-documents-symbolic", "folder-pictures-symbolic",
+        "folder-music-symbolic", "folder-videos-symbolic", "folder-download-symbolic",
+        "system-shutdown-symbolic", "configure-symbolic", "list-add-symbolic",
+        "arrow-down-symbolic", "arrow-right-symbolic", "arrow-up-symbolic", "go-previous-symbolic", "go-next-symbolic",
+        "media-playback-start-symbolic", "media-playback-pause-symbolic", "media-skip-forward-symbolic", "media-skip-backward-symbolic"
+    ]
+    property var symFiles: ({})
+    function sym(name) { return symFiles[name] ? "file://" + symFiles[name] : name }
+    readonly property color symColor: Kirigami.Theme.textColor
+    onSymColorChanged: symTimer.restart()
+    Timer { id: symTimer; interval: 300; onTriggered: root.loadSymIcons() }   // once the theme has settled
+    function loadSymIcons() {
+        const c = "#" + [symColor.r, symColor.g, symColor.b].map(v => ("0" + Math.round(v * 255).toString(16)).slice(-2)).join("")
+        run(["symicons", c].concat(symNames), out => {
+            const m = {}
+            for (const line of out.split("\n")) { const f = line.split("\t"); if (f.length === 2) m[f[0]] = f[1] }
+            symFiles = m
+        })
     }
 
     // ---- Steam games ---------------------------------------------------------

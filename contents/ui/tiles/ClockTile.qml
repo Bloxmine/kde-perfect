@@ -18,12 +18,13 @@ Item {
         return seconds && f.indexOf("s") < 0 ? f.replace(/(m+)/, "$1:ss") : f
     }
 
+    // tick every second while the menu is open (cheap, and seconds can be switched on any time)
     Timer {
-        interval: tile.seconds ? 1000 : 60000 - (new Date().getSeconds() * 1000)
-        running: true
+        interval: 1000
         repeat: true
         triggeredOnStart: true
-        onTriggered: { tile.now = new Date(); interval = tile.seconds ? 1000 : 60000 - (tile.now.getSeconds() * 1000) }
+        running: !tile.menu || tile.menu.expanded || !tile.menu.inPanel
+        onTriggered: tile.now = new Date()
     }
 
     ColumnLayout {

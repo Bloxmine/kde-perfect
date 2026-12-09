@@ -29,7 +29,8 @@ ColumnLayout {
         spacing: Kirigami.Units.smallSpacing
 
         PlasmaComponents.ToolButton {
-            icon.name: section.collapsed ? "arrow-right" : "arrow-down"
+            icon.source: section.menu.sym(section.collapsed ? "arrow-right-symbolic" : "arrow-down-symbolic")
+            icon.color: Kirigami.Theme.textColor
             text: section.title
             font.weight: Font.DemiBold
             font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15
@@ -42,7 +43,8 @@ ColumnLayout {
         PlasmaComponents.Button {
             visible: section.showMore && !section.collapsed
             text: section.expandedMore ? i18n("Less") : i18n("More")
-            icon.name: section.expandedMore ? "arrow-up" : "arrow-right"
+            icon.source: section.menu.sym(section.expandedMore ? "arrow-up-symbolic" : "arrow-right-symbolic")
+            icon.color: Kirigami.Theme.textColor
             flat: true
             onClicked: section.expandedMore = !section.expandedMore
         }

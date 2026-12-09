@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.private.mpris as Mpris
@@ -21,28 +20,25 @@ Item {
     readonly property string art: hasPlayer ? (player.artUrl || "") : ""
     readonly property bool tall: rows >= 2
 
+    function sym(n) { return menu ? menu.sym(n) : n }
     function activate() { if (hasPlayer && player.canControl) player.PlayPause() }
 
-    // blurred cover background
+    // blurred cover behind it: the art decoded tiny and stretched (no shader needed)
     Image {
-        id: bgArt
         anchors.fill: parent
         source: tile.art
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        visible: false
-        sourceSize.width: 128
+        sourceSize.width: 12
+        sourceSize.height: 12
+        smooth: true
+        opacity: status === Image.Ready ? 0.55 : 0
+        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
     }
-    MultiEffect {
+    Rectangle {
         anchors.fill: parent
-        source: bgArt
-        visible: bgArt.status === Image.Ready
-        blurEnabled: true
-        blur: 1
-        blurMax: 48
-        saturation: 0.3
-        brightness: -0.25
-        opacity: 0.8
+        visible: tile.art !== ""
+        color: Qt.rgba(0, 0, 0, 0.25)
     }
 
     RowLayout {
@@ -100,19 +96,22 @@ Item {
                 Layout.alignment: tile.tall ? Qt.AlignLeft : Qt.AlignLeft
                 visible: tile.tall
                 PlasmaComponents.ToolButton {
-                    icon.name: "media-skip-backward"
+                    icon.source: tile.sym("media-skip-backward-symbolic")
+                    icon.color: Kirigami.Theme.textColor
                     enabled: tile.hasPlayer && tile.player.canGoPrevious
                     onClicked: tile.player.Previous()
                     Accessible.name: i18n("Previous track")
                 }
                 PlasmaComponents.ToolButton {
-                    icon.name: tile.playing ? "media-playback-pause" : "media-playback-start"
+                    icon.source: tile.sym(tile.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic")
+                    icon.color: Kirigami.Theme.textColor
                     enabled: tile.hasPlayer && (tile.playing ? tile.player.canPause : tile.player.canPlay)
                     onClicked: tile.player.PlayPause()
                     Accessible.name: tile.playing ? i18n("Pause") : i18n("Play")
                 }
                 PlasmaComponents.ToolButton {
-                    icon.name: "media-skip-forward"
+                    icon.source: tile.sym("media-skip-forward-symbolic")
+                    icon.color: Kirigami.Theme.textColor
                     enabled: tile.hasPlayer && tile.player.canGoNext
                     onClicked: tile.player.Next()
                     Accessible.name: i18n("Next track")
@@ -123,14 +122,16 @@ Item {
         // ½-tall: buttons on the right
         PlasmaComponents.ToolButton {
             visible: !tile.tall
-            icon.name: tile.playing ? "media-playback-pause" : "media-playback-start"
+            icon.source: tile.sym(tile.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic")
+                    icon.color: Kirigami.Theme.textColor
             enabled: tile.hasPlayer && (tile.playing ? tile.player.canPause : tile.player.canPlay)
             onClicked: tile.player.PlayPause()
             Accessible.name: tile.playing ? i18n("Pause") : i18n("Play")
         }
         PlasmaComponents.ToolButton {
             visible: !tile.tall && tile.cols > 1
-            icon.name: "media-skip-forward"
+            icon.source: tile.sym("media-skip-forward-symbolic")
+                    icon.color: Kirigami.Theme.textColor
             enabled: tile.hasPlayer && tile.player.canGoNext
             onClicked: tile.player.Next()
             Accessible.name: i18n("Next track")

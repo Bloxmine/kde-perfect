@@ -23,7 +23,13 @@ Section {
         media:    { name: i18n("Media player"),   icon: "media-playback-start", file: "tiles/MediaTile.qml",
                     sizes: [[2,1],[2,2],[4,1],[4,2]] },
         toggles:  { name: i18n("Quick toggles"),  icon: "configure-toolbars", file: "tiles/TogglesTile.qml",
-                    sizes: [[1,1],[2,1],[4,1],[2,2],[4,2],[2,3]] }
+                    sizes: [[1,1],[2,1],[4,1],[2,2],[4,2],[2,3]] },
+        battery:  { name: i18n("Battery"),        icon: "battery-good",       file: "tiles/BatteryTile.qml",
+                    sizes: [[1,1],[2,1],[1,2],[2,2]] },
+        system:   { name: i18n("System monitor"), icon: "utilities-system-monitor", file: "tiles/SystemTile.qml",
+                    sizes: [[2,1],[4,1],[2,2],[4,2],[2,3]] },
+        notes:    { name: i18n("Note"),           icon: "knotes",             file: "tiles/NotesTile.qml",
+                    sizes: [[2,2],[2,3],[4,2],[4,3],[4,4]] }
     })
 
     // ---- the list in the config, as objects ----------------------------------
@@ -83,7 +89,8 @@ Section {
 
     headerExtras: [
         PlasmaComponents.ToolButton {
-            icon.name: "list-add"
+            icon.source: section.menu.sym("list-add-symbolic")
+            icon.color: Kirigami.Theme.textColor
             text: i18n("Add widget")
             display: PlasmaComponents.AbstractButton.IconOnly
             PlasmaComponents.ToolTip.text: text
@@ -120,7 +127,7 @@ Section {
             width: parent.width
             wrapMode: Text.Wrap
             opacity: 0.7
-            text: i18n("No widgets. Use + to add weather, a clock, a calendar, media controls or quick toggles.")
+            text: i18n("No widgets. Use + to add weather, a clock, a calendar, media controls, quick toggles, battery, a system monitor or a note.")
         }
 
         Repeater {
@@ -218,6 +225,37 @@ Section {
                 onObjectAdded: (i, o) => sizeMenu.insertItem(i, o)
                 onObjectRemoved: (i, o) => sizeMenu.removeItem(o)
             }
+        }
+        // options of the widget itself
+        PlasmaComponents.MenuItem {
+            visible: tileMenu.spec.type === "clock"
+            height: visible ? implicitHeight : 0
+            text: i18n("Show Seconds")
+            checkable: true
+            checked: section.menu.cfg.clockSeconds
+            onTriggered: section.menu.cfg.clockSeconds = !section.menu.cfg.clockSeconds
+        }
+        PlasmaComponents.MenuItem {
+            visible: tileMenu.spec.type === "weather"
+            height: visible ? implicitHeight : 0
+            text: i18n("Set Location…")
+            icon.name: "mark-location"
+            onTriggered: section.menu.configureWidgets()
+        }
+        PlasmaComponents.MenuItem {
+            visible: tileMenu.spec.type === "weather"
+            height: visible ? implicitHeight : 0
+            text: i18n("Show in Fahrenheit")
+            checkable: true
+            checked: section.menu.cfg.temperatureUnit === 1
+            onTriggered: section.menu.cfg.temperatureUnit = section.menu.cfg.temperatureUnit === 1 ? 0 : 1
+        }
+        PlasmaComponents.MenuItem {
+            visible: tileMenu.spec.type === "toggles"
+            height: visible ? implicitHeight : 0
+            text: i18n("Choose Toggles…")
+            icon.name: "configure"
+            onTriggered: section.menu.configureWidgets()
         }
         PlasmaComponents.MenuItem {
             text: i18n("Move Earlier")

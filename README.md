@@ -9,7 +9,7 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
 - **Search everything:** type anywhere in the menu to search apps, files, settings, the calculator, unit conversion, web shortcuts and more. It uses Plasma's own search plugins, and you choose which ones in the settings.
 - **All apps:** an A–Z list of every app on the left.
 - **Pinned:** your favourite apps in a grid. These are your Plasma favourites, so they start out the same as Kickoff's. Right-click any app to pin or unpin it. Drag a pinned app, or press Ctrl+arrow keys, to move it.
-- **Widgets:** weather, clock, calendar, media player and quick toggles, laid out on a tile grid.
+- **Widgets:** weather, clock, calendar, media player, quick toggles, battery, system monitor and a note, laid out on a tile grid.
   - Rows are half a tile tall, so a widget can be as small as 1 tile wide and ½ tall.
   - Widgets fill the first gap they fit, so small ones tuck in beside big ones.
   - Click **+** to add a widget. Right-click a widget to resize, move or remove it.
@@ -23,6 +23,7 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
 - **Places and power:** a narrow strip on the left with your folders, your account, System Settings, and a power menu.
   - The power menu has lock, log out, sleep, restart and shut down.
   - On a Steam Deck or SteamOS-style system it also has *Switch to Game Mode*.
+- **Your icon theme:** icons come from your icon theme. The buttons around the menu use your theme's monochrome (symbolic) icons. Where the theme has none, they use those of the theme it builds on (Oxygen, for example, falls back to Breeze), drawn in your Plasma text colour.
 - **Your layout:** reorder, hide or collapse sections. Set the menu size, how many items show before *More*, the panel icon, a tint colour and the tile background.
 - **Every input:** works with the mouse, touch (long-press for menus), the keyboard and, through Steam Input's desktop layout, a gamepad. See [Keyboard](#keyboard).
 
@@ -31,12 +32,15 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
 | Widget | Sizes (wide × tall, in tiles) | Notes |
 |---|---|---|
 | Weather | 1×½, 2×½, 1×1, 2×1, 4×1, 4×1½ | Plasma's weather providers. 4 wide adds a forecast. |
-| Clock | 1×½, 2×½, 2×1 | Optional seconds. |
+| Clock | 1×½, 2×½, 2×1 | Right-click for *Show Seconds*. |
 | Calendar | 2×1½, 2×2, 4×2, 4×2½ | Plasma's month view. Click the title for years. |
 | Media | 2×½, 2×1, 4×½, 4×1 | Any MPRIS player (Spotify, browsers, Elisa…). Click the art to raise the player. |
 | Quick toggles | 1×½ up to 4×1 | Wi-Fi, Bluetooth, Do Not Disturb, Night Light, power profile, airplane mode. Each toggle takes 1×½. |
+| Battery | 1×½, 2×½, 1×1, 2×1 | Charge, charging, time left, health. |
+| System monitor | 2×½ up to 4×1 | CPU, memory, temperature, GPU, disk and download speed, from Plasma's system sensors. |
+| Note | 2×1 up to 4×2 | A sticky note, saved as you type. |
 
-Set the weather location under **Configure → Widgets → Find a place**.
+Set the weather location under **Configure → Widgets → Find a place**, or right-click the weather widget and choose *Set Location…*.
 
 ## Requirements
 

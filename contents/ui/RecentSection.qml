@@ -50,7 +50,8 @@ Section {
             height: grid.cellHeight
             visible: index < section.shown
             hoverEnabled: true
-            highlighted: GridView.isCurrentItem && grid.activeFocus
+            highlighted: GridView.isCurrentItem
+            onHoveredChanged: { if (hovered) grid.currentIndex = index; else if (!grid.activeFocus && grid.currentIndex === index) grid.currentIndex = -1 }
             Accessible.name: model.display
             onClicked: section.menu.trigger(grid.model, index)
             function openMenu() { ctx.openFor(grid.model, index, "", model.actionList) }

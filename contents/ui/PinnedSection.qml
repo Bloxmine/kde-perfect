@@ -65,6 +65,7 @@ Section {
             width: grid.cellWidth
             height: grid.cellHeight
             current: GridView.isCurrentItem
+            onHoveredChanged: { if (hovered) grid.currentIndex = index; else if (!grid.activeFocus && grid.currentIndex === index) grid.currentIndex = -1 }
             onClicked: section.menu.trigger(grid.model, index)
             function openMenu() { ctx.openFor(grid.model, index, model.favoriteId, model.actionList) }
             onMenuRequested: openMenu()
