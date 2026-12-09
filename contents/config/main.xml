@@ -42,6 +42,12 @@
     <!-- show our on-screen keyboard when the search field is tapped on a touch screen
          (not when KWin has an on-screen keyboard of its own) -->
     <entry name="touchKeyboard" type="Bool"><default>true</default></entry>
+    <!-- when the notifications bell was last opened (ms since 1970); newer ones count as new -->
+    <entry name="notificationsSeen" type="String"><default>0</default></entry>
+    <!-- buttons beside power: notifications bell, Game Mode, battery -->
+    <entry name="showBell" type="Bool"><default>true</default></entry>
+    <entry name="showGameModeButton" type="Bool"><default>true</default></entry>
+    <entry name="showBatteryByPower" type="Bool"><default>true</default></entry>
     <!-- fill the screen: 0 = never, 1 = always, 2 = on small screens (Steam Deck and the like) -->
     <entry name="fullScreen" type="Int"><default>0</default></entry>
   </group>

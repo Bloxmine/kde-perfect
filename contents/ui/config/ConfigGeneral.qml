@@ -28,6 +28,9 @@ KCM.SimpleKCM {
     property alias cfg_fullScreen: fullCombo.currentIndex
     property alias cfg_gamepad: padBox.checked
     property alias cfg_touchKeyboard: oskBox.checked
+    property alias cfg_showBell: bellBox.checked
+    property alias cfg_showGameModeButton: gameModeBox.checked
+    property alias cfg_showBatteryByPower: batteryBox.checked
 
     // runs the menu's helper (to add the Game Library launcher)
     readonly property string helper: {
@@ -117,6 +120,19 @@ KCM.SimpleKCM {
         QQC2.CheckBox {
             id: newBox
             text: i18n("Mark newly installed apps with a dot")
+        }
+        QQC2.CheckBox {
+            id: bellBox
+            Kirigami.FormData.label: i18n("Beside power:")
+            text: i18n("Notifications bell")
+        }
+        QQC2.CheckBox {
+            id: gameModeBox
+            text: i18n("Game Mode button (when Game Mode is installed)")
+        }
+        QQC2.CheckBox {
+            id: batteryBox
+            text: i18n("Battery charge and time left")
         }
         QQC2.ComboBox {
             id: fullCombo

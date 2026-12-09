@@ -290,7 +290,8 @@ PlasmoidItem {
         "media-playback-start-symbolic", "media-playback-pause-symbolic", "view-refresh-symbolic",
         "weather-clear-symbolic", "weather-clear-night-symbolic", "audio-volume-high-symbolic",
         "audio-volume-muted-symbolic", "brightness-high-symbolic", "media-eject-symbolic",
-        "edit-copy-symbolic", "edit-delete-symbolic", "folder-open-symbolic"
+        "edit-copy-symbolic", "edit-delete-symbolic", "folder-open-symbolic",
+        "notifications-symbolic", "notifications-disabled-symbolic", "input-gaming-symbolic"
     ]
     property var symFiles: ({})
     function sym(name) { return symFiles[name] ? "file://" + symFiles[name] : name }

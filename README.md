@@ -36,9 +36,11 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
   - Custom artwork you set in Steam is used when there is some.
 - **Games:** a compact grid of Steam covers, if you prefer that instead of, or as well as, the Game Library.
 - **Recent:** recently opened files.
-- **Places and power:** a narrow strip on the left with your folders, your account, System Settings, and a power menu.
-  - The power menu has lock, log out, sleep, restart and shut down.
-  - On a Steam Deck or SteamOS-style system it also has *Switch to Game Mode*.
+- **Places and power:** a narrow strip on the left with your folders, notifications, your account, System Settings, and a power menu.
+  - The power menu has lock, log out, sleep, restart and shut down. The battery's charge sits under it, with the time left in its tooltip.
+  - On a Steam Deck or SteamOS-style system a gamepad button beside it switches to *Game Mode*.
+  - The bell shows how many notifications came in since you last looked. Click it for the latest ones, Do Not Disturb and Clear All.
+  - Click your picture to switch to another user's session or start a new one, or to open your account settings.
 - **Your icon theme:** icons come from your icon theme. The buttons around the menu use your theme's monochrome (symbolic) icons. Where the theme has none, they use those of the theme it builds on (Oxygen, for example, falls back to Breeze), drawn in your Plasma text colour.
 - **Home and Games pages:** your games and game widgets get a page of their own. Switch with the tabs at the top, by swiping sideways on a touch screen, or with Ctrl+Page Up/Down. The menu can open on the page you used last, always on one of them, or on Games when a game controller is connected. Choose which sections go where, or turn pages off.
 - **Your layout:** reorder, hide or collapse sections. Set the menu size, how many items show before *More*, the panel icon, a tint colour and the tile background.
