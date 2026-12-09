@@ -12,6 +12,7 @@ KCM.SimpleKCM {
     property alias cfg_popupWidth: widthSpin.value
     property alias cfg_popupHeight: heightSpin.value
     property alias cfg_showAppsColumn: appsBox.checked
+    property alias cfg_markNewApps: newBox.checked
     property var cfg_sectionOrder: []
     property var cfg_hiddenSections: []
     property alias cfg_pinnedColumns: pinColsSpin.value
@@ -21,13 +22,18 @@ KCM.SimpleKCM {
     property alias cfg_recentShown: recentSpin.value
 
     readonly property var sectionNames: ({
-        widgets: i18n("Widgets"), pinned: i18n("Pinned"), library: i18n("Game Library (large cards)"),
+        widgets: i18n("Widgets"), pinned: i18n("Pinned"), frequent: i18n("Most used"), library: i18n("Game Library (large cards)"),
         games: i18n("Games (cover grid)"), recent: i18n("Recent")
     })
-    // the order, with any section missing from the config added at the end
+    // the order, with any section missing from the config added after the one it follows by default
     readonly property var order: {
         const o = Array.from(cfg_sectionOrder || []).filter(k => sectionNames[k])
-        for (const k of Object.keys(sectionNames)) if (o.indexOf(k) < 0) o.push(k)
+        const keys = Object.keys(sectionNames)
+        keys.forEach((k, i) => {
+            if (o.indexOf(k) >= 0) return
+            const after = i > 0 ? o.indexOf(keys[i - 1]) : -1
+            o.splice(after + 1, 0, k)
+        })
         return o
     }
     function move(i, d) {
@@ -74,6 +80,10 @@ KCM.SimpleKCM {
             id: appsBox
             Kirigami.FormData.label: i18n("Layout:")
             text: i18n("Show the search field and all-apps list on the left")
+        }
+        QQC2.CheckBox {
+            id: newBox
+            text: i18n("Mark newly installed apps with a dot")
         }
 
         Item { Kirigami.FormData.isSection: true }

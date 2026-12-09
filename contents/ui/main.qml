@@ -85,6 +85,7 @@ PlasmoidItem {
         showRecentDocs: false
         showPowerSession: false
         showFavoritesPlaceholder: false
+        highlightNewlyInstalledApps: root.cfg.markNewApps
         Component.onCompleted: {
             favoritesModel.initForClient("io.github.bloxmine.perfectmenu.favorites.instance-" + Plasmoid.id)
             refresh()
@@ -153,6 +154,14 @@ PlasmoidItem {
         }
     }
 
+    property Item dragSource: null      // set by MenuView
+
+    // the .desktop file of an app, for when a model has no url for it
+    function appUrl(favoriteId) {
+        const id = String(favoriteId || "").replace(/^applications:/, "")
+        return id.indexOf("/") === 0 ? "file://" + id : (id ? "file:///usr/share/applications/" + id : "")
+    }
+
     // what was searched for, newest first
     function rememberSearch(text) {
         text = String(text).trim()
@@ -162,6 +171,23 @@ PlasmoidItem {
         cfg.searchHistory = h.slice(0, 8)
     }
     function forgetSearches() { cfg.searchHistory = [] }
+
+    // apps you open most, for the Most used section
+    readonly property var frequentModel: Kicker.RecentUsageModel {
+        favoritesModel: root.favoritesModel
+        shownItems: Kicker.RecentUsageModel.OnlyApps
+        ordering: Kicker.RecentUsageModel.Popular
+    }
+
+    // apps by category (Development, Games, Graphics…), for the apps column's category view
+    readonly property var categoriesModel: Kicker.AppsModel {
+        appletInterface: root
+        autoPopulate: true
+        flat: false
+        sorted: true
+        showSeparators: false
+        showTopLevelItems: false
+    }
 
     readonly property var recentDocsModel: Kicker.RecentUsageModel {
         shownItems: Kicker.RecentUsageModel.OnlyDocs

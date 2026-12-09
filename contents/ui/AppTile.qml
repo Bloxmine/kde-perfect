@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 
-// A launcher tile: big icon over a two-line label. Used in grids of Kicker model rows.
+// A launcher tile: big icon over a two-line label, for grids of Kicker model rows (Most used).
 PlasmaComponents.ItemDelegate {
     id: tile
     required property var menu
@@ -31,6 +31,7 @@ PlasmaComponents.ItemDelegate {
     contentItem: ColumnLayout {
         spacing: Kirigami.Units.smallSpacing
         Kirigami.Icon {
+            id: tileIcon
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: Kirigami.Units.iconSizes.large
             Layout.preferredHeight: Kirigami.Units.iconSizes.large
@@ -49,5 +50,13 @@ PlasmaComponents.ItemDelegate {
             elide: Text.ElideRight
             font: Kirigami.Theme.smallFont
         }
+    }
+
+    // drag to Pinned, the desktop or a panel
+    AppDrag {
+        menu: tile.menu
+        favoriteId: tile.model.favoriteId || ""
+        url: tile.model.url || ""
+        iconItem: tileIcon
     }
 }

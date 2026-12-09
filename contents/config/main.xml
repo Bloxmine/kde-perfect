@@ -9,8 +9,8 @@
     <entry name="popupWidth" type="Int"><default>54</default></entry>
     <entry name="popupHeight" type="Int"><default>38</default></entry>
     <entry name="showAppsColumn" type="Bool"><default>true</default></entry>
-    <!-- right-hand sections, in order: widgets, pinned, library (big game cards), games (cover grid), recent -->
-    <entry name="sectionOrder" type="StringList"><default>widgets,pinned,library,games,recent</default></entry>
+    <!-- right-hand sections, in order: widgets, pinned, frequent (most used apps), library (big game cards), games (cover grid), recent -->
+    <entry name="sectionOrder" type="StringList"><default>widgets,pinned,frequent,library,games,recent</default></entry>
     <entry name="hiddenSections" type="StringList"><default></default></entry>
     <entry name="collapsedSections" type="StringList"><default></default></entry>
     <entry name="pinnedColumns" type="Int"><default>6</default></entry>
@@ -19,6 +19,12 @@
     <!-- height of the Game Library cards, in grid units -->
     <entry name="libraryCardSize" type="Int"><default>9</default></entry>
     <entry name="recentShown" type="Int"><default>4</default></entry>
+    <!-- folders in Pinned: JSON list of {name, apps: [favourite ids]} -->
+    <entry name="pinnedFolders" type="String"><default>[]</default></entry>
+    <!-- the apps column: 0 = A–Z, 1 = by category -->
+    <entry name="appsView" type="Int"><default>0</default></entry>
+    <!-- a dot on apps installed in the last few days -->
+    <entry name="markNewApps" type="Bool"><default>true</default></entry>
     <entry name="favoritesPortedToKAstats" type="Bool"><default>true</default></entry>
   </group>
   <group name="Search">

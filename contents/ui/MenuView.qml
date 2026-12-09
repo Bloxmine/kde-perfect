@@ -65,6 +65,14 @@ FocusScope {
         }
     }
 
+    // where drags of apps start from (see AppDrag.qml)
+    Item {
+        id: dragSource
+        Drag.dragType: Drag.Automatic
+        Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
+        Drag.onDragFinished: dropAction => { dragSource.Drag.active = false }
+    }
+
     function focusSearch() {
         if (apps.visible) apps.focusSearch()
         else rightPane.focusSearchField()
@@ -91,6 +99,7 @@ FocusScope {
         }
     }
     Component.onCompleted: {
+        menu.dragSource = dragSource
         focusSearch()
         console.log("perfectmenu: debugGrabPath", cfg.debugGrabPath)
         if (cfg.debugGrabPath) grabTimer.start()

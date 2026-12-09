@@ -15,12 +15,18 @@ FocusScope {
     // used by MenuView when this pane owns the search field (apps column hidden)
     function focusSearchField() { searchField.forceActiveFocus() }
 
-    readonly property var files: ({ widgets: "WidgetsSection.qml", pinned: "PinnedSection.qml", library: "GameLibrarySection.qml",
-                                    games: "GamesSection.qml", recent: "RecentSection.qml" })
-    // configured order, plus sections added in later versions, minus hidden ones
+    readonly property var files: ({ widgets: "WidgetsSection.qml", pinned: "PinnedSection.qml", frequent: "FrequentSection.qml",
+                                    library: "GameLibrarySection.qml", games: "GamesSection.qml", recent: "RecentSection.qml" })
+    // configured order, plus sections added in later versions (after the one they follow by
+    // default), minus hidden ones
     readonly property var order: {
         const o = Array.from(menu.cfg.sectionOrder || []).filter(k => files[k])
-        for (const k in files) if (o.indexOf(k) < 0) o.push(k)
+        const keys = Object.keys(files)
+        keys.forEach((k, i) => {
+            if (o.indexOf(k) >= 0) return
+            const after = i > 0 ? o.indexOf(keys[i - 1]) : -1
+            o.splice(after + 1, 0, k)
+        })
         return o.filter(k => Array.from(menu.cfg.hiddenSections || []).indexOf(k) < 0)
     }
 

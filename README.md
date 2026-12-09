@@ -13,8 +13,14 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
   - Misspelt app names still find the app: `dolpin` offers Dolphin.
   - Chips above the results narrow them to one kind (Applications, Files, System Settings…). Use ← and → to switch between them.
   - Recent searches wait under the empty search field. You can turn that off or clear them.
-- **All apps:** an A–Z list of every app on the left.
-- **Pinned:** your favourite apps in a grid. These are your Plasma favourites, so they start out the same as Kickoff's. Right-click any app to pin or unpin it. Drag a pinned app, or press Ctrl+arrow keys, to move it.
+- **All apps:** every app on the left, A–Z or by category.
+  - Click a letter heading to jump to another letter.
+  - A dot marks apps installed in the last few days.
+  - Drag an app to Pinned, the desktop, a panel or a file manager.
+- **Pinned:** your favourite apps in a grid. These are your Plasma favourites, so they start out the same as Kickoff's. Right-click any app to pin or unpin it, or drag it in from All apps.
+  - Drag a pinned app between others, or press Ctrl+arrow keys, to move it.
+  - Drop it on the middle of another app to make a folder, like on a phone. Right-click an app for *Add to folder*, and a folder to rename or ungroup it.
+- **Most used:** the apps you open most, learned by Plasma.
 - **Widgets:** weather, clock, calendar, media player, quick toggles, battery, system monitor and a note, laid out on a tile grid.
   - Rows are half a tile tall, so a widget can be as small as 1 tile wide and ½ tall.
   - Widgets fill the first gap they fit, so small ones tuck in beside big ones.
