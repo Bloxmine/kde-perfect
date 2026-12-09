@@ -36,7 +36,7 @@ Section {
         keyNavigationEnabled: true
         activeFocusOnTab: true
         highlightMoveDuration: 0
-        highlight: PlasmaExtras.Highlight {}
+        highlight: PlasmaExtras.Highlight { pressed: grid.currentItem ? grid.currentItem.down : false }
         onActiveFocusChanged: if (activeFocus && currentIndex < 0) currentIndex = 0
         Keys.onReturnPressed: if (currentIndex >= 0) section.menu.trigger(model, currentIndex)
         Keys.onEnterPressed: if (currentIndex >= 0) section.menu.trigger(model, currentIndex)
@@ -50,7 +50,7 @@ Section {
             height: grid.cellHeight
             visible: index < section.shown
             hoverEnabled: true
-            highlighted: GridView.isCurrentItem
+            background: null   // the grid's highlight outlines the current file
             onHoveredChanged: { if (hovered) grid.currentIndex = index; else if (!grid.activeFocus && grid.currentIndex === index) grid.currentIndex = -1 }
             Accessible.name: model.display
             onClicked: section.menu.trigger(grid.model, index)

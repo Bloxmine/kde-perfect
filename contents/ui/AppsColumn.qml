@@ -66,6 +66,8 @@ FocusScope {
                 }
                 highlight: PlasmaExtras.Highlight {}
 
+                // back at the first app: show its letter heading too, not just the app
+                onCurrentIndexChanged: if (currentIndex === 0) positionViewAtBeginning()
                 Keys.onReturnPressed: if (currentIndex >= 0) column.menu.trigger(model, currentIndex)
                 Keys.onEnterPressed: if (currentIndex >= 0) column.menu.trigger(model, currentIndex)
                 Keys.onRightPressed: column.moveRight()

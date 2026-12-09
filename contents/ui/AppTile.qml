@@ -14,7 +14,8 @@ PlasmaComponents.ItemDelegate {
     signal menuRequested()
 
     hoverEnabled: true
-    highlighted: current
+    // the grid draws the highlight (the same outline as the app list); no fill of our own
+    background: null
     padding: Kirigami.Units.smallSpacing
     Accessible.name: model.display
     PlasmaComponents.ToolTip.text: model.description || model.display

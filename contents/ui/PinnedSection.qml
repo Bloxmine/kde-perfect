@@ -41,7 +41,7 @@ Section {
         keyNavigationEnabled: true
         activeFocusOnTab: true
         highlightMoveDuration: 0
-        highlight: PlasmaExtras.Highlight {}
+        highlight: PlasmaExtras.Highlight { pressed: grid.currentItem ? grid.currentItem.down : false }
         onActiveFocusChanged: if (activeFocus && currentIndex < 0) currentIndex = 0
 
         function moveItem(from, to) {

@@ -65,7 +65,8 @@ FocusScope {
         anchors.fill: parent
         visible: false
         layer.enabled: true
-        layer.textureMirroring: ShaderEffectSource.NoMirroring
+        // the software renderer stores layers the other way up than the GPU renderers
+        layer.textureMirroring: GraphicsInfo.api === GraphicsInfo.Software ? ShaderEffectSource.NoMirroring : ShaderEffectSource.MirrorVertically
 
         Rectangle { anchors.fill: parent; color: "#16181d" }
         Image {

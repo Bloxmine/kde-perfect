@@ -149,7 +149,8 @@ Section {
                 // drawn through `rounded` below, which cuts the corners round
                 visible: false
                 layer.enabled: true
-                layer.textureMirroring: ShaderEffectSource.NoMirroring
+                // the software renderer stores layers the other way up than the GPU renderers
+                layer.textureMirroring: GraphicsInfo.api === GraphicsInfo.Software ? ShaderEffectSource.NoMirroring : ShaderEffectSource.MirrorVertically
 
                 Rectangle {   // while loading, or when Steam has no art
                     anchors.fill: parent
