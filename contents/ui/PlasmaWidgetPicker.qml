@@ -19,6 +19,9 @@ PlasmaComponents.Popup {
     modal: true
     focus: true
     onOpened: { filter.text = ""; filter.forceActiveFocus() }
+    // the list of widgets is only loaded while the picker is open
+    onAboutToShow: menu.listPlasmaWidgets = true
+    onClosed: menu.listPlasmaWidgets = false
 
     readonly property string query: filter.text.trim().toLowerCase()
 

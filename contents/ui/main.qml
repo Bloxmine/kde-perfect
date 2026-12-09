@@ -8,6 +8,7 @@ import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.private.kicker as Kicker
 import org.kde.notification as KNotification
 import org.kde.kirigami as Kirigami
+import org.kde.draganddrop as DnD
 
 // Perfect Menu: the panel button plus shared state. The popup itself is MenuView.qml;
 // every part of it gets this item as `menu`.
@@ -151,9 +152,10 @@ ContainmentItem {
     // ---- shared models -------------------------------------------------------
     // Same models Kickoff uses. Favourites are shared between launchers; only their order
     // is kept per launcher, so "Pinned" starts out as your Kickoff favourites.
+    // No appletInterface on these: Kicker reads the applet behind it for "Add to Panel" and
+    // the like, and finds none behind a containment (it would crash Plasma).
     readonly property var rootModel: Kicker.RootModel {
         autoPopulate: false
-        appletInterface: root
         flat: true
         sorted: true
         showSeparators: false
@@ -174,7 +176,6 @@ ContainmentItem {
     readonly property var favoritesModel: rootModel.favoritesModel
 
     readonly property var runnerModel: Kicker.RunnerModel {
-        appletInterface: root
         favoritesModel: root.favoritesModel
         mergeResults: true                  // one list, grouped by the "group" role
         runners: Array.from(root.cfg.searchRunners || [])
@@ -187,7 +188,6 @@ ContainmentItem {
 
     // calculator and unit conversion, asked separately so the answer can go on its own card
     readonly property var answerModel: Kicker.RunnerModel {
-        appletInterface: root
         mergeResults: true
         runners: ["calculator", "unitconverter"]
         query: root.cfg.searchAnswers ? root.searchText : ""
@@ -260,7 +260,6 @@ ContainmentItem {
 
     // apps by category (Development, Games, Graphics…), for the apps column's category view
     readonly property var categoriesModel: Kicker.AppsModel {
-        appletInterface: root
         autoPopulate: true
         flat: false
         sorted: true
@@ -336,18 +335,23 @@ ContainmentItem {
         it.anchors.fill = undefined
         it.parent = appletHolder
     }
-    // the widget explorer: every widget there is, and how to add one (private Plasma API,
-    // so it is loaded on its own: when it is missing, only the "Plasma widget" choice is)
+    // Plasma's widget explorer lists every widget there is (a private API, so it is loaded
+    // on its own and only while the picker shows it; when it is missing, only the "Plasma
+    // widget" choice is). It is not tied to this containment: Plasma adds the widget the way it
+    // does one dropped on it.
+    property bool listPlasmaWidgets: false
     readonly property var plasmaWidgets: explorerLoader.item
     Loader {
         id: explorerLoader
-        Component.onCompleted: setSource("PlasmaWidgets.qml", { containment: Plasmoid })
+        active: root.listPlasmaWidgets
+        source: "PlasmaWidgets.qml"
     }
+    DnD.DragArea { id: appletDrop; visible: false; width: 1; height: 1 }
     property var pendingApplet: null       // {plugin, listKey} while Plasma creates it
     function addPlasmaWidget(plugin, listKey) {
-        if (!plasmaWidgets) return
         pendingApplet = { plugin: plugin, listKey: listKey }
-        plasmaWidgets.addApplet(plugin)
+        appletDrop.mimeData.setData("text/x-plasmoidservicename", plugin)
+        root.processMimeData(appletDrop.mimeData, 0, 0)
     }
     function removePlasmaApplet(id) {
         const a = appletById(id)

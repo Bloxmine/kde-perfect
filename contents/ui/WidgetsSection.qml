@@ -149,7 +149,6 @@ Section {
                 PlasmaComponents.MenuItem {
                     text: i18n("Plasma Widget…")
                     icon.name: "plasma"
-                    enabled: !!section.menu.plasmaWidgets
                     onTriggered: picker.open()
                 }
             }
