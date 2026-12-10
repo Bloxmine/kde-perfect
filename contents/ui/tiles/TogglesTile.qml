@@ -50,6 +50,34 @@ Item {
                 PlasmaComponents.ToolTip.text: text
                 PlasmaComponents.ToolTip.visible: hovered && display === PlasmaComponents.AbstractButton.IconOnly
                 Accessible.name: text
+                // on a light highlight (white), Plasma's checked frame would leave light text on
+                // white: draw a solid pill with dark text and icon instead
+                readonly property bool lightOn: checked && Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.highlightColor) === Kirigami.ColorUtils.Light
+                Rectangle {
+                    visible: btn.lightOn
+                    z: 1
+                    anchors.fill: parent
+                    radius: Kirigami.Units.cornerRadius
+                    color: Qt.alpha(Kirigami.Theme.highlightColor, btn.hovered ? 1 : 0.9)
+                    RowLayout {
+                        anchors.centerIn: parent
+                        width: Math.min(implicitWidth, parent.width - Kirigami.Units.smallSpacing * 2)
+                        spacing: Kirigami.Units.smallSpacing
+                        Kirigami.Icon {
+                            source: btn.icon.name
+                            color: Kirigami.Theme.highlightedTextColor
+                            Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                            Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+                        }
+                        PlasmaComponents.Label {
+                            visible: btn.display !== PlasmaComponents.AbstractButton.IconOnly
+                            Layout.fillWidth: true
+                            text: btn.text
+                            color: Kirigami.Theme.highlightedTextColor
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
                 onClicked: {
                     t.toggle()
                     // a checkable button flips itself; let the backend decide instead

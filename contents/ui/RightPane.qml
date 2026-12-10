@@ -137,6 +137,12 @@ FocusScope {
                         id: scroll
                         anchors.fill: parent
                         PlasmaComponents.ScrollBar.horizontal.policy: PlasmaComponents.ScrollBar.AlwaysOff
+                        // always leave room for the scroll bar. Plasma's ScrollView only does so
+                        // while the bar shows, and the sections reflow with the width: with content
+                        // about as tall as the view, the bar coming and going changed the width,
+                        // which changed the height, which toggled the bar… and Plasma hung.
+                        leftPadding: mirrored ? PlasmaComponents.ScrollBar.vertical.width : 0
+                        rightPadding: mirrored ? 0 : PlasmaComponents.ScrollBar.vertical.width
                         contentWidth: availableWidth
 
                         ColumnLayout {
