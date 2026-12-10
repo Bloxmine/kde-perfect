@@ -269,12 +269,21 @@ ContainmentItem {
     }
 
     // apps by category (Development, Games, Graphics…), for the apps column's category view
-    readonly property var categoriesModel: Kicker.AppsModel {
-        autoPopulate: true
+    // Kicker's AppsModel stays empty on its own (it fills itself once it has an applet
+    // interface, which a containment can't give it): the root model's categories instead
+    readonly property var categoriesModel: Kicker.RootModel {
+        autoPopulate: false
         flat: false
         sorted: true
-        showSeparators: false
+        showAllApps: false
+        showAllAppsCategorized: true
+        showRecentApps: false
+        showRecentDocs: false
+        showPowerSession: false
+        showFavoritesPlaceholder: false
         showTopLevelItems: false
+        showSeparators: false
+        Component.onCompleted: refresh()
     }
 
     readonly property var recentDocsModel: Kicker.RecentUsageModel {

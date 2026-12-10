@@ -16,9 +16,14 @@ FocusScope {
     function focusSearch() { search.forceActiveFocus() }
 
     readonly property bool byCategory: menu.cfg.appsView === 1
-    property var category: null          // the category opened in the category view
-    property string categoryName: ""
-    onByCategoryChanged: category = null
+    // the categories opened in the category view, outermost first ({model, name}); a category
+    // can hold more categories (Games → Board Games)
+    property var trail: []
+    readonly property var category: trail.length ? trail[trail.length - 1].model : null
+    readonly property string categoryName: trail.length ? trail[trail.length - 1].name : ""
+    function openCategory(model, name) { trail = trail.concat([{ model: model, name: name }]) }
+    function categoryBack() { trail = trail.slice(0, -1) }
+    onByCategoryChanged: trail = []
     readonly property var view: byCategory ? catList : list
 
     ColumnLayout {
@@ -69,8 +74,8 @@ FocusScope {
                 icon.source: column.menu.sym("go-previous-symbolic")
                 icon.color: Kirigami.Theme.textColor
                 display: PlasmaComponents.AbstractButton.IconOnly
-                text: i18n("All categories")
-                onClicked: column.category = null
+                text: column.trail.length > 1 ? i18n("Back") : i18n("All categories")
+                onClicked: column.categoryBack()
                 PlasmaComponents.ToolTip.text: text
                 PlasmaComponents.ToolTip.visible: hovered
             }
@@ -176,16 +181,20 @@ FocusScope {
                 boundsBehavior: Flickable.StopAtBounds
                 highlight: PlasmaExtras.Highlight {}
                 function activate(i) {
-                    if (column.category) { column.menu.trigger(model, i); return }
-                    column.categoryName = column.menu.categoriesModel.labelForRow(i)
-                    column.category = column.menu.categoriesModel.modelForRow(i)
-                    currentIndex = activeFocus ? 0 : -1
+                    // a category (or a category inside one): open it; an app: start it
+                    const sub = model.modelForRow ? model.modelForRow(i) : null
+                    if (sub) {
+                        column.openCategory(sub, model.labelForRow(i))
+                        currentIndex = activeFocus ? 0 : -1
+                    } else if (column.category) {
+                        column.menu.trigger(model, i)
+                    }
                 }
                 Keys.onReturnPressed: if (currentIndex >= 0) activate(currentIndex)
                 Keys.onEnterPressed: if (currentIndex >= 0) activate(currentIndex)
-                Keys.onRightPressed: { if (!column.category && currentIndex >= 0) activate(currentIndex); else column.moveRight() }
-                Keys.onLeftPressed: if (column.category) { column.category = null; currentIndex = 0 }
-                Keys.onBackPressed: if (column.category) column.category = null
+                Keys.onRightPressed: { if (currentItem && currentItem.isCategory) activate(currentIndex); else column.moveRight() }
+                Keys.onLeftPressed: if (column.category) { column.categoryBack(); currentIndex = 0 }
+                Keys.onBackPressed: if (column.category) column.categoryBack()
                 Keys.onUpPressed: event => {
                     if (currentIndex <= 0) column.focusSearch()
                     else decrementCurrentIndex()
@@ -194,7 +203,7 @@ FocusScope {
 
                 delegate: AppRow {
                     view: catList
-                    isCategory: !column.category
+                    isCategory: !column.category || model.hasChildren === true
                     onActivated: catList.activate(index)
                 }
             }
