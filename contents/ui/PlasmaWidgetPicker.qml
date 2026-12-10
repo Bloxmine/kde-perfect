@@ -38,6 +38,9 @@ PlasmaComponents.Popup {
             Keys.onReturnPressed: { const i = list.firstShown(); if (i >= 0) list.itemAtIndex(i).pick() }
         }
         PlasmaComponents.ScrollView {
+            // room for the scroll bar whether it shows or not (see RightPane)
+            leftPadding: mirrored ? PlasmaComponents.ScrollBar.vertical.width : 0
+            rightPadding: mirrored ? 0 : PlasmaComponents.ScrollBar.vertical.width
             Layout.fillWidth: true
             Layout.fillHeight: true
             ListView {

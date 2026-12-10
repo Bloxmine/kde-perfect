@@ -20,6 +20,9 @@ Item {
         opacity: 0.12
     }
     PlasmaComponents.ScrollView {
+        // room for the scroll bar whether it shows or not (see RightPane)
+        leftPadding: mirrored ? PlasmaComponents.ScrollBar.vertical.width : 0
+        rightPadding: mirrored ? 0 : PlasmaComponents.ScrollBar.vertical.width
         anchors.fill: parent
         anchors.margins: Kirigami.Units.smallSpacing
         PlasmaComponents.TextArea {

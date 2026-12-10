@@ -99,6 +99,9 @@ FocusScope {
         // the scroll bar fades out when not in use
         AutoHide { view: appsScroll }
         PlasmaComponents.ScrollView {
+            // room for the scroll bar whether it shows or not (see RightPane)
+            leftPadding: mirrored ? PlasmaComponents.ScrollBar.vertical.width : 0
+            rightPadding: mirrored ? 0 : PlasmaComponents.ScrollBar.vertical.width
             id: appsScroll
             visible: !column.byCategory
             Layout.fillWidth: true
@@ -154,6 +157,9 @@ FocusScope {
         // ---- by category --------------------------------------------------------------------
         AutoHide { view: catScroll }
         PlasmaComponents.ScrollView {
+            // room for the scroll bar whether it shows or not (see RightPane)
+            leftPadding: mirrored ? PlasmaComponents.ScrollBar.vertical.width : 0
+            rightPadding: mirrored ? 0 : PlasmaComponents.ScrollBar.vertical.width
             id: catScroll
             visible: column.byCategory
             Layout.fillWidth: true

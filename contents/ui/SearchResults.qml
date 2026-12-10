@@ -140,6 +140,9 @@ FocusScope {
     // the scroll bar fades out when not in use
     AutoHide { view: resultsScroll }
     PlasmaComponents.ScrollView {
+        // room for the scroll bar whether it shows or not (see RightPane)
+        leftPadding: mirrored ? PlasmaComponents.ScrollBar.vertical.width : 0
+        rightPadding: mirrored ? 0 : PlasmaComponents.ScrollBar.vertical.width
         id: resultsScroll
         anchors.fill: parent
         PlasmaComponents.ScrollBar.horizontal.policy: PlasmaComponents.ScrollBar.AlwaysOff
