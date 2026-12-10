@@ -32,14 +32,14 @@ FocusScope {
     // the wallpaper's colour for selections and highlights, when asked for. Plasma's theme only
     // hands a changed colour down to the items inside when the menu stops inheriting its own.
     // (the menu's own item keeps the Plasma style's colour to fall back to)
-    Kirigami.Theme.inherit: !menu.customAccent
+    Kirigami.Theme.inherit: !menu.customAccent && menu.cfg.textColor !== 1
     Kirigami.Theme.highlightColor: menu.customAccent ? menu.accent : menu.Kirigami.Theme.highlightColor
     Kirigami.Theme.focusColor: menu.customAccent ? menu.accent : menu.Kirigami.Theme.focusColor
     Kirigami.Theme.hoverColor: menu.customAccent ? menu.accent : menu.Kirigami.Theme.hoverColor
     // dark text on a white highlight
     Kirigami.Theme.highlightedTextColor: menu.cfg.accentColor === 1 ? "#1b1e20" : menu.Kirigami.Theme.highlightedTextColor
     // …and the rest as they are
-    Kirigami.Theme.textColor: menu.Kirigami.Theme.textColor
+    Kirigami.Theme.textColor: menu.textColor          // white, if chosen
     Kirigami.Theme.disabledTextColor: menu.Kirigami.Theme.disabledTextColor
     Kirigami.Theme.backgroundColor: menu.Kirigami.Theme.backgroundColor
     Kirigami.Theme.alternateBackgroundColor: menu.Kirigami.Theme.alternateBackgroundColor
@@ -215,7 +215,27 @@ FocusScope {
             if (view.menu.animate) openAnim.restart()
         }
     }
+    // Plasma's theme sets the text colour once more after the menu is built, over the binding
+    // above (the highlight it leaves alone): put the chosen one back. At most a few times in a
+    // row, so the two can never keep undoing each other.
+    property int textFixes: 0
+    function applyTextColor() {
+        if (Qt.colorEqual(Kirigami.Theme.textColor, menu.textColor) || textFixes >= 5) return
+        textFixes++
+        textFixReset.restart()
+        Kirigami.Theme.textColor = Qt.binding(() => view.menu.textColor)
+    }
+    Timer { id: textFixReset; interval: 2000; onTriggered: view.textFixes = 0 }
+    Connections {
+        target: view.Kirigami.Theme
+        function onColorsChanged() { Qt.callLater(view.applyTextColor) }
+    }
+    Connections {
+        target: view.menu
+        function onTextColorChanged() { Qt.callLater(view.applyTextColor) }
+    }
     Component.onCompleted: {
+        Qt.callLater(applyTextColor)
         menu.dragSource = dragSource
         focusSearch()
         if (cfg.debugGrabPath) grabTimer.start()

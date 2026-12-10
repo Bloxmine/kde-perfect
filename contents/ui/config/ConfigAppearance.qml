@@ -12,6 +12,7 @@ KCM.SimpleKCM {
     property alias cfg_tileOpacity: tileSlider.value
     property alias cfg_tileStyle: styleCombo.currentIndex
     property alias cfg_accentColor: accentCombo.currentIndex
+    property alias cfg_textColor: textCombo.currentIndex
     property alias cfg_animations: animBox.checked
 
     Kirigami.FormLayout {
@@ -25,6 +26,11 @@ KCM.SimpleKCM {
             id: accentCombo
             Kirigami.FormData.label: i18n("Highlight colour:")
             model: [i18n("From the colour scheme"), i18n("White"), i18n("From the wallpaper (tint too)")]
+        }
+        QQC2.ComboBox {
+            id: textCombo
+            Kirigami.FormData.label: i18n("Text colour:")
+            model: [i18n("From the colour scheme"), i18n("White")]
         }
         KQControls.ColorButton {
             id: tintButton

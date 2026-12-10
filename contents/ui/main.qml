@@ -113,6 +113,8 @@ ContainmentItem {
     readonly property bool hasWallpaperColors: cfg.accentColor === 2 && wallpaper !== "" && wallColors.palette.length > 0
     // our own highlight colour instead of the colour scheme's: white, or the wallpaper's
     readonly property bool customAccent: cfg.accentColor === 1 || hasWallpaperColors
+    // the menu's text: the colour scheme's, or plain white
+    readonly property color textColor: cfg.textColor === 1 ? "#ffffff" : Kirigami.Theme.textColor
     readonly property color accent: cfg.accentColor === 1 ? "#ffffff" : wallColors.highlight
     readonly property color wallpaperAccent: wallColors.highlight
     readonly property color wallpaperTint: wallColors.dominant
@@ -419,7 +421,7 @@ ContainmentItem {
     ]
     property var symFiles: ({})
     function sym(name) { return symFiles[name] ? "file://" + symFiles[name] : name }
-    readonly property color symColor: Kirigami.Theme.textColor
+    readonly property color symColor: textColor
     onSymColorChanged: symTimer.restart()
     Timer { id: symTimer; interval: 300; onTriggered: root.loadSymIcons() }   // once the theme has settled
     function loadSymIcons() {

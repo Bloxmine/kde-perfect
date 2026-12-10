@@ -48,6 +48,7 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
   - **Compact:** only the sections, with search at the top and your account, power and settings along the bottom.
   - **Full screen:** the menu fills the screen, always or on small screens such as the Steam Deck's.
   - **Highlight colour:** your colour scheme's, white, or taken from your desktop wallpaper (which tints the menu too).
+  - **Text colour:** your colour scheme's, or plain white.
   - **Frosted or flat** widget tiles, and animations: the menu slides in and tiles fade in one after another. They follow Plasma's animation speed and can be turned off.
 - **Every input:** works with the mouse, touch (long-press for menus), the keyboard and a game controller. See [Keyboard](#keyboard) and [Game controllers](#game-controllers).
   - An on-screen keyboard for the search: press Y on a controller, or tap the search field on a touch screen (unless Plasma's own on-screen keyboard is on).

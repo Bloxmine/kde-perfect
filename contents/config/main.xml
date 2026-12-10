@@ -109,6 +109,8 @@
     <entry name="tileStyle" type="Int"><default>1</default></entry>
     <!-- highlight colour: 0 = the Plasma colour scheme's, 1 = white, 2 = from the desktop wallpaper (tint too) -->
     <entry name="accentColor" type="Int"><default>0</default></entry>
+    <!-- text: 0 from the colour scheme, 1 white -->
+    <entry name="textColor" type="Int"><default>0</default></entry>
     <!-- open, page and tile animations (also off when Plasma's animations are off) -->
     <entry name="animations" type="Bool"><default>true</default></entry>
   </group>
