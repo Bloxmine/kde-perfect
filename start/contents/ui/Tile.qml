@@ -8,8 +8,8 @@ import org.kde.kirigami as Kirigami
 
 // One tile: a pane of glass in your Plasma style's colours, with an app, a folder, the desktop,
 // the date, or one of Perfect Menu's live tiles in it.
-// The handlers sit on the tile itself, not on items inside it: since Qt 6.12 a handler in a
-// child item can take the press from its parent.
+// Clicks go to a MouseArea under the tile's content, not a TapHandler: since Qt 6.12 a
+// TapHandler lets the click through to the background under it, which closes the screen.
 Item {
     id: tile
     required property var start
@@ -40,22 +40,11 @@ Item {
     Keys.onMenuPressed: menuRequested(Qt.point(0, height))
 
     // pressed: a little smaller, as if pushed in
-    scale: tap.pressed && !dragging ? 0.96 : 1
+    scale: press.pressed && !dragging ? 0.96 : 1
     Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutQuad } }
     z: dragging ? 10 : 0
 
     HoverHandler { id: hover }
-    TapHandler {
-        id: tap
-        // the press is the tile's: not the background's (which closes the screen)
-        gesturePolicy: TapHandler.ReleaseWithinBounds
-        onTapped: tile.activated()
-        onLongPressed: tile.menuRequested(Qt.point(0, tile.height))
-    }
-    TapHandler {
-        acceptedButtons: Qt.RightButton
-        onTapped: point => tile.menuRequested(point.position)
-    }
     // drag it somewhere else in the groups
     DragHandler {
         id: drag
@@ -93,6 +82,18 @@ Item {
             GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.10) }
             GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0) }
         }
+    }
+
+    // clicks: under what is in it, so a live tile's own buttons come first
+    MouseArea {
+        id: press
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) tile.menuRequested(Qt.point(mouse.x, mouse.y))
+            else tile.activated()
+        }
+        onPressAndHold: mouse => { if (!tile.dragging) tile.menuRequested(Qt.point(mouse.x, mouse.y)) }
     }
 
     // ---- what is in it ------------------------------------------------------------------------

@@ -144,12 +144,14 @@ HScroller {
                     text: group.modelData.name || ""
                     font.pixelSize: Math.round(Kirigami.Units.gridUnit * 1.15)
                     opacity: titleHover.hovered ? 1 : 0.85
-                    HoverHandler { id: titleHover }
-                    TapHandler {
-                        gesturePolicy: TapHandler.ReleaseWithinBounds
+                    MouseArea {
+                        id: titleHover
+                        readonly property bool hovered: containsMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        onTapped: (point, button) => { if (button === Qt.RightButton) groupMenu.openFor(group.index, titleLabel) }
-                        onDoubleTapped: rename.begin()
+                        onClicked: mouse => { if (mouse.button === Qt.RightButton) groupMenu.openFor(group.index, titleLabel) }
+                        onDoubleClicked: rename.begin()
                     }
                 }
                 PlasmaComponents.TextField {

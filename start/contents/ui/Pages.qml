@@ -274,9 +274,10 @@ Item {
                         else pages.start.trigger(lg.items, index)
                     }
                     onPressAndHold: itemMenu.openFor(lg.items, index, favoriteId, row)
-                    TapHandler {
+                    MouseArea {
+                        anchors.fill: parent
                         acceptedButtons: Qt.RightButton
-                        onTapped: point => itemMenu.openFor(lg.items, row.index, row.favoriteId, row, point.position)
+                        onClicked: mouse => itemMenu.openFor(lg.items, row.index, row.favoriteId, row, Qt.point(mouse.x, mouse.y))
                     }
                     onActiveFocusChanged: if (activeFocus) pages.current.ensureVisible(lg.x + x, width)
                 }

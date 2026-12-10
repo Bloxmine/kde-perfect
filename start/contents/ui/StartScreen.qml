@@ -164,10 +164,14 @@ Kicker.DashboardWindow {
                     Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
                     Accessible.role: Accessible.PageTab
                     Accessible.name: text
-                    HoverHandler { id: pivotHover }
-                    TapHandler {
-                        gesturePolicy: TapHandler.ReleaseWithinBounds     // not the background's click too
-                        onTapped: { window.start.searchText = ""; window.page = index }
+                    // a MouseArea, not a TapHandler: the background under it would get the click too
+                    MouseArea {
+                        id: pivotHover
+                        readonly property bool hovered: containsMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: { window.start.searchText = ""; window.page = index }
                     }
                 }
             }
