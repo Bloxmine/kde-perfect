@@ -16,7 +16,7 @@ Item {
     readonly property var zones: menu ? Array.from(menu.cfg.worldClocks || []).filter(z => z) : []
     readonly property int perRow: cols >= 4 ? 2 : 1
     readonly property int shown: Math.min(zones.length, rows * perRow)
-    readonly property bool live: !menu || menu.expanded || !menu.inPanel
+    readonly property bool live: !menu || menu.menuOpen || !menu.inPanel
 
     property date now: new Date()
     Timer {

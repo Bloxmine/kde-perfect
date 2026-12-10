@@ -16,7 +16,7 @@ Item {
     property var volumes: []
     property string busy: ""          // device being mounted or ejected
     readonly property int perRow: cols >= 4 ? 2 : 1
-    readonly property bool live: !menu || menu.expanded || !menu.inPanel
+    readonly property bool live: !menu || menu.menuOpen || !menu.inPanel
 
     Timer {
         interval: 10000

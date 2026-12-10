@@ -13,7 +13,7 @@ Item {
     property int rows: 2
 
     readonly property var feeds: menu ? Array.from(menu.cfg.newsFeeds || []).filter(f => /^https?:\/\//.test(f)) : []
-    readonly property bool live: !menu || menu.expanded || !menu.inPanel
+    readonly property bool live: !menu || menu.menuOpen || !menu.inPanel
     property var items: []            // [{title, link, date (ms), source, image}]
     property var byFeed: ({})         // feed URL → its items
     property real fetchedAt: 0

@@ -59,7 +59,7 @@ Section {
     }
     Connections {
         target: library.menu
-        function onExpandedChanged() { if (!library.menu.expanded) library.openGame = null }
+        function onMenuOpenChanged() { if (!library.menu.menuOpen) library.openGame = null }
     }
 
     function page(d) {

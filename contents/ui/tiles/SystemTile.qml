@@ -13,7 +13,7 @@ Item {
     property int cols: 2
     property int rows: 1
 
-    readonly property bool live: !menu || menu.expanded || !menu.inPanel
+    readonly property bool live: !menu || menu.menuOpen || !menu.inPanel
     readonly property var readings: [
         { label: i18n("CPU"),         sensor: cpu,  max: 100 },
         { label: i18n("Memory"),      sensor: mem,  max: 100 },

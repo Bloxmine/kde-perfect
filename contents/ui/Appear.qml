@@ -15,8 +15,8 @@ QtObject {
 
     readonly property Connections watch: Connections {
         target: appear.menu
-        function onExpandedChanged() {
-            if (appear.menu.expanded && appear.menu.animate) run.restart()
+        function onMenuOpenChanged() {
+            if (appear.menu.menuOpen && appear.menu.animate) run.restart()
         }
     }
     readonly property SequentialAnimation run: SequentialAnimation {

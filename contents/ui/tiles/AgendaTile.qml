@@ -15,7 +15,7 @@ Item {
 
     readonly property int daysAhead: 14
     property var agenda: []          // [{day: Date, events: [...]}] for days with something on
-    readonly property bool live: !menu || menu.expanded || !menu.inPanel
+    readonly property bool live: !menu || menu.menuOpen || !menu.inPanel
 
     PlasmaCalendar.EventPluginsManager {
         id: plugins

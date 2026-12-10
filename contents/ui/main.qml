@@ -29,8 +29,16 @@ ContainmentItem {
 
     property string searchText: ""
     readonly property bool searching: searchText.length > 0
-    onExpandedChanged: {
-        if (root.expanded) {
+    // Open or not. Not Plasma's `expanded`: a containment counts as expanded all the time (it
+    // shows its full view), and a popup tied to that opened on its own at every start.
+    property bool menuOpen: false
+    Connections {
+        target: Plasmoid
+        // Meta / the launcher shortcut (Plasma toggles `expanded` too; nothing uses it)
+        function onActivated() { root.menuOpen = !root.menuOpen }
+    }
+    onMenuOpenChanged: {
+        if (root.menuOpen) {
             loadGames()      // things that can change while the menu is closed
             loadWallpaper()
             choosePage()
@@ -54,9 +62,9 @@ ContainmentItem {
     // open the menu on a page (long-press or middle-click on the panel button: Games)
     property int pendingPage: -1
     function openOnPage(p) {
-        if (expanded) { currentPage = p; return }
+        if (menuOpen) { currentPage = p; return }
         pendingPage = p
-        expanded = true
+        menuOpen = true
     }
 
     // ---- game controller and on-screen keyboard --------------------------------
@@ -65,7 +73,7 @@ ContainmentItem {
     signal gamepadAction(string action)
     property bool keyboardOpen: false
     property bool systemKeyboard: false      // KWin shows its own on-screen keyboard on touch
-    readonly property bool padActive: expanded && cfg.gamepad
+    readonly property bool padActive: menuOpen && cfg.gamepad
     onPadActiveChanged: if (padActive) padRead("")
     property bool padReading: false
     property int padStreak: 0                // the same direction repeated: faster repeats
@@ -139,7 +147,7 @@ ContainmentItem {
     function run(args, cb) { exec.run(helperCmd(args), cb) }
 
     // ---- actions -------------------------------------------------------------
-    function close() { expanded = false }
+    function close() { menuOpen = false }
     function configureWidgets() { close(); Plasmoid.internalAction("configure").trigger() }
     function openUrl(u) { Qt.openUrlExternally(u); close() }
     function openTarget(t) { run(["open", t]); close() }

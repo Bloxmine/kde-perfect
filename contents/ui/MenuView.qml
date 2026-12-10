@@ -209,8 +209,8 @@ FocusScope {
     Connections {
         target: view.menu
         function onGamepadAction(action) { view.gamepad(action) }
-        function onExpandedChanged() {
-            if (!view.menu.expanded) return
+        function onMenuOpenChanged() {
+            if (!view.menu.menuOpen) return
             view.focusSearch()
             if (view.menu.animate) openAnim.restart()
         }

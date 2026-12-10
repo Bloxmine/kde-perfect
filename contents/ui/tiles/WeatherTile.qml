@@ -23,7 +23,7 @@ Item {
     readonly property bool fahrenheit: cfg.temperatureUnit === 1
     readonly property int background: cfg.weatherBackground === undefined ? 1 : cfg.weatherBackground
     readonly property bool online: !!cfg.weatherOnline
-    readonly property bool shown: !menu || menu.expanded || !menu.inPanel
+    readonly property bool shown: !menu || menu.menuOpen || !menu.inPanel
 
     P5Support.DataSource {
         id: weather

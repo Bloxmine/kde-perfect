@@ -14,7 +14,7 @@ Item {
 
     property var queue: []     // games with update or downloading, downloading first
     property bool loaded: false
-    readonly property bool live: !menu || menu.expanded || !menu.inPanel
+    readonly property bool live: !menu || menu.menuOpen || !menu.inPanel
 
     Timer {
         // Steam writes progress to the game's manifest every few seconds

@@ -27,7 +27,7 @@ Item {
     Timer {
         interval: tile.stopwatch ? 100 : 250
         repeat: true
-        running: tile.running && (!tile.menu || tile.menu.expanded || !tile.menu.inPanel)
+        running: tile.running && (!tile.menu || tile.menu.menuOpen || !tile.menu.inPanel)
         onTriggered: tile.now = Date.now()
     }
     readonly property real shownMs: stopwatch ? (st.acc || 0) + (st.start ? now - st.start : 0)

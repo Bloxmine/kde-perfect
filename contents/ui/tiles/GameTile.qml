@@ -20,7 +20,7 @@ Item {
     onGameChanged: refresh()
     Connections {
         target: tile.menu
-        function onExpandedChanged() { if (tile.menu.expanded) tile.refresh() }
+        function onMenuOpenChanged() { if (tile.menu.menuOpen) tile.refresh() }
     }
     function refresh() {
         info = null

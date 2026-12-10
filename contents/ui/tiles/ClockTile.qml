@@ -23,7 +23,7 @@ Item {
         interval: 1000
         repeat: true
         triggeredOnStart: true
-        running: !tile.menu || tile.menu.expanded || !tile.menu.inPanel
+        running: !tile.menu || tile.menu.menuOpen || !tile.menu.inPanel
         onTriggered: tile.now = new Date()
     }
 

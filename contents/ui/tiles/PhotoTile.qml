@@ -15,7 +15,7 @@ Item {
     property var photos: []
     property int current: -1
     property bool frontA: true          // which of the two images is on top
-    readonly property bool live: !menu || menu.expanded || !menu.inPanel
+    readonly property bool live: !menu || menu.menuOpen || !menu.inPanel
     readonly property string folder: menu ? menu.cfg.photoFolder : ""
     onFolderChanged: load()
     Component.onCompleted: load()

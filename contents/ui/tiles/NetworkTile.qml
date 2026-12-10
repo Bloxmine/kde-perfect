@@ -12,7 +12,7 @@ Item {
     property int cols: 2
     property int rows: 2
 
-    readonly property bool live: !menu || menu.expanded || !menu.inPanel
+    readonly property bool live: !menu || menu.menuOpen || !menu.inPanel
     readonly property int samples: 60
     property var down: []
     property var up: []

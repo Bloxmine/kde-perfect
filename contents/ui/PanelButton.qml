@@ -16,12 +16,12 @@ MouseArea {
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
     property bool wasExpanded: false
     property bool held: false
-    onPressed: { wasExpanded = menu.expanded; held = false }
+    onPressed: { wasExpanded = menu.menuOpen; held = false }
     onPressAndHold: { held = true; menu.openOnPage(1) }
     onClicked: mouse => {
         if (held) return
         if (mouse.button === Qt.MiddleButton) menu.openOnPage(1)
-        else menu.expanded = !wasExpanded
+        else menu.menuOpen = !wasExpanded
     }
     // square in a panel, like Plasma's own buttons
     Layout.minimumWidth: Plasmoid.formFactor === PlasmaCore.Types.Horizontal ? height : 0
@@ -31,7 +31,7 @@ MouseArea {
     activeFocusOnTab: true
     Keys.onPressed: event => {
         if ([Qt.Key_Space, Qt.Key_Enter, Qt.Key_Return, Qt.Key_Select].indexOf(event.key) >= 0) {
-            menu.expanded = !menu.expanded
+            menu.menuOpen = !menu.menuOpen
             event.accepted = true
         }
     }
@@ -42,7 +42,7 @@ MouseArea {
     Kirigami.Icon {
         anchors.fill: parent
         source: Plasmoid.icon
-        active: button.containsMouse || button.menu.expanded
+        active: button.containsMouse || button.menu.menuOpen
     }
 
     PlasmaCore.AppletPopup {
@@ -66,7 +66,7 @@ MouseArea {
         backgroundHints: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground)
             ? PlasmaCore.AppletPopup.SolidBackground : PlasmaCore.AppletPopup.StandardBackground
         hideOnWindowDeactivate: true
-        visible: button.menu.expanded
+        visible: button.menu.menuOpen
 
         property int oldStatus: PlasmaCore.Types.UnknownStatus
         onVisibleChanged: {
@@ -100,6 +100,6 @@ MouseArea {
     Timer {
         id: expandedSync
         interval: 100
-        onTriggered: button.menu.expanded = popup.visible
+        onTriggered: button.menu.menuOpen = popup.visible
     }
 }
