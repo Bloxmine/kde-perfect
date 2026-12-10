@@ -39,14 +39,20 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
 - **Recent:** recently opened files.
 - **Perfect Start:** a second launcher, full screen, after the start screens of old: a row of big lower-case headings (*start · recent · all*) over your wallpaper, blurred, with groups of tiles beside each other that scroll sideways. It is a separate launcher: use it instead of Perfect Menu, or as well. It takes its colours from your Plasma style and colour scheme (light on dark), like the rest of Plasma.
   - **start:** your tiles. At first an *Essentials* group, with *Now playing*, the date, your feeds, a photo, the weather (with its forecast), the desktop and a clock around your favourite apps, and a *Libraries* group with your folders. The live tiles are Perfect Menu's widgets, so any of them can be a tile.
-  - Right-click a tile to make it small, wide, large or extra large, move it, or remove it. Drag it to move it, to another group too. Right-click a group's name to rename it (or double-click it), add a live tile, add a group or remove one.
-  - Right-click any app on the other pages and choose *Pin to Start*.
+  - Right-click a tile to resize it (small, wide, large or extra large), give it a colour (glass, your highlight, or one of the Breeze colours), turn a live tile off (it then shows just its icon and name), move it or unpin it. An app's tile menu also has the app's own actions: its jump list, *Edit Application…*, *Uninstall or Manage Add-Ons…*. Drag a tile to move it, to another group too.
+  - Right-click a group's name to rename it (or double-click it), add a live tile, add a group, move the group left or right, or remove it. Right-click the background to add a tile or a group, zoom out or open the settings.
+  - **Zoom out** (Ctrl and the mouse wheel, Ctrl+−, or the magnifier at the bottom right) to see every group small, side by side. Click a group to zoom back in on it.
+  - App tiles show how many unread notifications the app has.
+  - The arrow keys move between tiles. Ctrl+Tab goes to the next page.
+  - The round arrow at the bottom left goes to all apps (and back). Next to it: how many apps were installed lately and not started yet.
+  - Right-click any app on the other pages for its actions and *Pin to Start*; files on the recent page and in search results can be pinned too.
   - **recent:** the apps and files you used last, as tiles.
-  - **all:** every app in columns, by category or A to Z.
-  - Start typing to search, with Plasma's search (KRunner). Enter opens the first result.
-  - Top right: search, power (lock, log out, restart, shut down…) and your account (switch user, account settings).
-  - Escape closes it, as does a click on the background. The mouse wheel, a swipe, dragging the background or the arrows at the edges scroll sideways.
-  - On its first start it takes the weather place, feeds, photo folder and colours from your Perfect Menu, if you have one. Its settings: the page it opens on, the number of rows, the tile size, the background, the colour over the wallpaper, the highlight and text colour, animations, and *Start Over* for the first tiles again. The live tiles' own settings are on its *Tiles* page.
+  - **all:** every app in columns, by category, A to Z, or most used first. New apps say so.
+  - Start typing to search, with Plasma's search (KRunner): the results come in groups (apps, settings, files…). Enter opens the first result.
+  - Top right: search, power (lock, log out, restart, shut down…) and your account (lock, sign out, switch user, change your picture, account settings).
+  - **Charms:** point at the top or bottom right corner and the charms come in: search, share (KDE Connect), start (back to the desktop), devices (displays) and settings, with a big clock at the bottom left. They are drawn in your Plasma style, like its popups.
+  - Escape closes what is open (a menu, the charms, the zoomed-out view, the search) and then the screen, as does a click on the background. The mouse wheel, a swipe, dragging the background or the arrows at the edges scroll sideways.
+  - On its first start it takes the weather place, feeds, photo folder and colours from your Perfect Menu, if you have one. Its settings: the page it opens on, the number of rows, the tile size, the background, the colour over the wallpaper, the highlight and text colour, animations, the charms, the badges on app tiles, and *Start Over* for the first tiles again. The live tiles' own settings are on its *Tiles* page.
 - **Game Library widget:** the Game Library and the game covers also come as a widget of their own, for people who want their games outside the menu. Put it on the desktop, or in a panel, where it is a button that folds them out. It has the same chips, cards, details and right-click menu (without *Pin to Menu* and *Add as Widget*), and scrolls the same way. Click a game to open its details, or click a cover to start it. Its settings choose which of the two it shows, their size, the popup size and the colours.
 - **Places and power:** a narrow strip on the left with your folders, notifications, your account, System Settings, and a power menu.
   - The power menu has lock, log out, sleep, restart and shut down. The battery's charge sits under it, with the time left in its tooltip.

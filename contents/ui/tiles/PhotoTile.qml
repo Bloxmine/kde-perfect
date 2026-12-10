@@ -24,6 +24,7 @@ Item {
     function load() {
         if (!menu) return
         menu.run(["photos", folder], out => {
+            if (!tile || !tile.menu) return          // gone meanwhile (its group was changed)
             photos = out.split("\n").filter(l => l)
             // start somewhere different each time
             current = -1

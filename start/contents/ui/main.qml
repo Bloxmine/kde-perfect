@@ -177,14 +177,22 @@ PlasmoidItem {
     readonly property var runnerModel: Kicker.RunnerModel {
         appletInterface: root
         favoritesModel: root.favoritesModel
+        // all in one list; the search page sorts them into groups (one model per runner finds nothing)
         mergeResults: true
         query: root.searchText
+    }
+    // all apps, the ones you start most first
+    readonly property var mostUsedModel: Kicker.RecentUsageModel {
+        favoritesModel: root.favoritesModel
+        shownItems: Kicker.RecentUsageModel.OnlyApps
+        ordering: Kicker.RecentUsageModel.Popular
     }
     readonly property var systemModel: Kicker.SystemModel {
         favoritesModel: root.favoritesModel
     }
 
-    // every app: {row, name, icon, id}, and the same by id ("org.kde.dolphin.desktop")
+    // every app: {row, name, icon, id, isNew}, and the same by id ("org.kde.dolphin.desktop")
+    // isNew: installed lately and not started yet
     property var appList: []
     property var appsById: ({})
     Instantiator {
@@ -194,7 +202,12 @@ PlasmoidItem {
             required property int index
             required property var model
             readonly property var entry: ({ row: index, name: model.display || "", icon: model.decoration,
-                                            id: root.appId(model.favoriteId), description: model.description || "" })
+                                            id: root.appId(model.favoriteId), description: model.description || "",
+                                            isNew: !!model.isNewlyInstalled })
+            onEntryChanged: listTimer.restart()
+            // its jump list and more: asked for only when a menu opens (reading it while the
+            // list is made crashes Plasma: Kicker wants the widget's panel then)
+            function actions() { return model.hasActionList ? model.actionList : [] }
         }
         onObjectAdded: listTimer.restart()
         onObjectRemoved: listTimer.restart()
@@ -229,6 +242,23 @@ PlasmoidItem {
         for (const id of ["org.kde.merkuro.calendar.desktop", "org.kde.korganizer.desktop", "org.gnome.Calendar.desktop",
                           "org.kde.kontact.desktop", "thunderbird.desktop"])
             if (appsById[id]) { launchApp(id); return }
+    }
+    readonly property var newApps: appList.filter(a => a.isNew)
+    // an app's actions: its jump list, "Uninstall"…
+    function appActions(id) {
+        const a = appsById[id]
+        const o = a ? appsInst.objectAt(a.row) : null
+        return o ? usableActions(o.actions()) : []
+    }
+    // one of them
+    function appAction(id, action) {
+        const a = appsById[id]
+        if (a && action) trigger(allAppsModel, a.row, action.actionId, action.actionArgument)
+    }
+    // the parts of an actions list one can click (Kicker's lists have titles and separators)
+    function usableActions(list) {
+        return Array.from(list || []).filter(x => x && x.type !== "separator" && x.type !== "title" && x.text
+                                                  && String(x.actionId || "").indexOf("_kicker_favorite") !== 0)
     }
     function appId(favoriteId) { return String(favoriteId || "").replace(/^applications:/, "") }
     function launchApp(id) {
@@ -323,6 +353,28 @@ PlasmoidItem {
         saveGroups(g)
     }
     function pinApp(id) { if (id) addTile({ type: "app", app: id, w: 1, h: 1 }, 0) }
+    // a file or folder (from the recent page or a search), as a folder tile
+    function pinFile(url, name, icon) {
+        if (!url) return
+        const u = String(url)
+        addTile({ type: "place", path: u.indexOf("file://") === 0 ? decodeURIComponent(u.slice(7)) : u,
+                  name: name || u.split("/").pop(), icon: typeof icon === "string" && icon ? icon : "document-open", w: 1, h: 1 }, 0)
+    }
+    function isFilePinned(url) {
+        const u = String(url || "")
+        const p = u.indexOf("file://") === 0 ? decodeURIComponent(u.slice(7)) : u
+        return groups.some(g => g.tiles.some(t => t.type === "place" && t.path === p))
+    }
+
+    // ---- badges: unread notifications on app tiles ---------------------------------------
+    // (in a Loader: without Plasma's notifications module, no badges, but the rest still works)
+    Loader {
+        id: badgeLoader
+        active: root.cfg.badges
+        source: "Badges.qml"
+    }
+    readonly property var badges: badgeLoader.item ? badgeLoader.item.counts : ({})
+    function badgeFor(id) { return badges[String(id || "").replace(/\.desktop$/, "")] || 0 }
     function isPinned(id) { return groups.some(g => g.tiles.some(t => t.type === "app" && t.app === id)) }
 
     // ---- the menu's settings, once ---------------------------------------------------

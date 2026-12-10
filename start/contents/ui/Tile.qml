@@ -22,11 +22,20 @@ Item {
     signal activated()
     signal menuRequested(point at)            // where in the tile its menu opens
     signal dropped(point at)                 // let go after dragging, at this point (in the parent)
+    signal navigate(int dx, int dy)          // an arrow key: to the tile that way
     property point dragPoint
 
     readonly property var info: start.tileTypes[spec.type] || null
     readonly property var app: spec.type === "app" ? start.appsById[spec.app] || null : null
-    readonly property bool live: !!info && !!info.file
+    // a live tile turned off shows its icon and name, like any other
+    readonly property bool liveOff: !!info && !!info.file && !!spec.off
+    readonly property bool live: !!info && !!info.file && !spec.off
+    // its colour: glass in your style's colours (""), your highlight ("accent"), or one picked
+    readonly property color tint: spec.color === "accent" ? Kirigami.Theme.highlightColor
+                                : spec.color ? spec.color : "transparent"
+    readonly property bool tinted: !!spec.color
+    // unread notifications of its app
+    readonly property int badge: app && start.cfg.badges ? start.badgeFor(spec.app) : 0
     readonly property real gu: Kirigami.Units.gridUnit
     readonly property bool lit: hover.hovered || activeFocus
     readonly property bool dragging: drag.active
@@ -38,6 +47,10 @@ Item {
     Keys.onEnterPressed: activated()
     Keys.onSpacePressed: activated()
     Keys.onMenuPressed: menuRequested(Qt.point(0, height))
+    Keys.onLeftPressed: navigate(-1, 0)
+    Keys.onRightPressed: navigate(1, 0)
+    Keys.onUpPressed: navigate(0, -1)
+    Keys.onDownPressed: navigate(0, 1)
 
     // pressed: a little smaller, as if pushed in
     scale: press.pressed && !dragging ? 0.96 : 1
@@ -63,8 +76,16 @@ Item {
         anchors.fill: parent
         radius: Kirigami.Units.cornerRadius
         gradient: Gradient {
-            GradientStop { position: 0; color: Qt.alpha(Kirigami.Theme.textColor, tile.lit ? 0.24 : 0.15) }
-            GradientStop { position: 1; color: Qt.alpha(Kirigami.Theme.textColor, tile.lit ? 0.12 : 0.06) }
+            GradientStop {
+                position: 0
+                color: tile.tinted ? Qt.alpha(Qt.lighter(tile.tint, tile.lit ? 1.35 : 1.15), 0.92)
+                                   : Qt.alpha(Kirigami.Theme.textColor, tile.lit ? 0.24 : 0.15)
+            }
+            GradientStop {
+                position: 1
+                color: tile.tinted ? Qt.alpha(tile.lit ? Qt.lighter(tile.tint, 1.15) : tile.tint, 0.92)
+                                   : Qt.alpha(Kirigami.Theme.textColor, tile.lit ? 0.12 : 0.06)
+            }
         }
         border.width: 1
         border.color: tile.activeFocus ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, tile.lit ? 0.4 : 0.2)
@@ -120,6 +141,7 @@ Item {
         width: Math.round(Math.min(tile.height * 0.42, Kirigami.Units.iconSizes.enormous))
         height: width
         source: tile.item ? tile.item.icon
+              : tile.liveOff ? tile.info.icon
               : tile.app ? tile.app.icon
               : tile.spec.type === "place" ? tile.spec.icon || "folder"
               : tile.spec.type === "app" ? "application-x-executable"
@@ -181,18 +203,40 @@ Item {
         anchors.bottom: parent.bottom
         anchors.margins: Kirigami.Units.largeSpacing
         anchors.leftMargin: icon.visible && icon.wide ? icon.x + icon.width + Kirigami.Units.largeSpacing : Kirigami.Units.largeSpacing
+        anchors.rightMargin: badgeBox.visible ? badgeBox.width + Kirigami.Units.largeSpacing * 2 : Kirigami.Units.largeSpacing
         text: tile.item ? tile.item.name
             : tile.app ? tile.app.name
             : tile.spec.type === "app" ? i18n("Not installed")
             : tile.spec.type === "place" ? tile.spec.name || ""
             : tile.spec.type === "desktop" ? i18n("Desktop")
             : tile.spec.type === "date" ? i18n("Calendar")
+            : tile.liveOff ? tile.info.name
             : ""
         elide: Text.ElideRight
         maximumLineCount: icon.wide ? 2 : 1
         wrapMode: icon.wide ? Text.Wrap : Text.NoWrap
         style: tile.spec.type === "desktop" ? Text.Raised : Text.Normal
         styleColor: Qt.rgba(0, 0, 0, 0.6)
+    }
+
+    // unread notifications: the number at the bottom right
+    Rectangle {
+        id: badgeBox
+        visible: tile.badge > 0
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: Kirigami.Units.largeSpacing
+        height: badgeLabel.implicitHeight + Kirigami.Units.smallSpacing
+        width: Math.max(height, badgeLabel.implicitWidth + Kirigami.Units.largeSpacing)
+        radius: height / 2
+        color: Kirigami.Theme.highlightColor
+        PlasmaComponents.Label {
+            id: badgeLabel
+            anchors.centerIn: parent
+            text: tile.badge > 99 ? "99+" : tile.badge
+            color: Kirigami.Theme.highlightedTextColor
+            font.bold: true
+        }
     }
 
     // your Plasma style's highlight over it, on hover

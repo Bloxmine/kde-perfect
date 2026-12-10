@@ -35,12 +35,34 @@ Kicker.DashboardWindow {
         if (!visible) window.start.close()
         else {
             page = Math.max(0, Math.min(2, cfg.startPage))
+            charms.shown = false
             screen.opened()
+        }
+    }
+    // keys that work anywhere on the screen (the search field passes them on too):
+    //   Ctrl+Tab / Ctrl+Shift+Tab  the next or last page
+    //   Ctrl+minus / Ctrl+plus     zoom the start page out or in
+    function commonKey(event) {
+        if (!(event.modifiers & Qt.ControlModifier)) return
+        if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+            start.searchText = ""
+            page = (page + (event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? 2 : 1)) % 3
+            event.accepted = true
+        } else if (event.key === Qt.Key_Minus || event.key === Qt.Key_Underscore) {
+            start.searchText = ""
+            page = 0
+            pages.board.zoomOut()
+            event.accepted = true
+        } else if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) {
+            pages.board.zoomIn(-1)
+            event.accepted = true
         }
     }
     // the menu on top, a name being typed, the search, and only then the screen
     onKeyEscapePressed: {
         if (start.popups.length) start.popups[start.popups.length - 1].close()
+        else if (charms.shown) charms.shown = false
+        else if (pages.board.zoomedOut) pages.board.zoomIn(-1)
         else if (start.editingText) start.cancelEditing()
         else if (start.searching) start.searchText = ""
         else start.close()
@@ -55,6 +77,7 @@ Kicker.DashboardWindow {
         signal opened()
         anchors.fill: parent              // the window's own content item
         focus: true
+        Keys.onPressed: event => window.commonKey(event)
 
         // light text on a dark background, in your Plasma style's colours; white text and
         // highlight when chosen (as in Perfect Menu)
@@ -179,7 +202,8 @@ Kicker.DashboardWindow {
 
             // all apps: by category or A to Z
             Repeater {
-                model: window.page === 2 && !window.start.searching ? [i18n("Categories"), i18nc("apps sorted alphabetically", "A–Z")] : []
+                model: window.page === 2 && !window.start.searching
+                       ? [i18n("Categories"), i18nc("apps sorted alphabetically", "A–Z"), i18nc("apps sorted by how often they are used", "Most used")] : []
                 delegate: PlasmaComponents.ToolButton {
                     required property string modelData
                     required property int index
@@ -201,6 +225,7 @@ Kicker.DashboardWindow {
                 Keys.onReturnPressed: pages.activateFirst()
                 Keys.onEnterPressed: pages.activateFirst()
                 Keys.onDownPressed: pages.focusFirst()
+                Keys.onPressed: event => window.commonKey(event)
             }
             PlasmaComponents.ToolButton {
                 icon.name: "system-shutdown"
@@ -252,8 +277,132 @@ Kicker.DashboardWindow {
             }
         }
 
+        // ---- the bottom: to all apps and back, new apps, zoom ------------------------------
+        RowLayout {
+            id: bottomBar
+            x: screen.side - Kirigami.Units.smallSpacing
+            width: parent.width - screen.side * 2 + Kirigami.Units.smallSpacing * 2
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Math.round(screen.gu * 0.35)
+            visible: !window.start.searching && window.page !== 1
+            spacing: Kirigami.Units.largeSpacing
+
+            // ↓ all apps (on the start page), ↑ back to your tiles (on all apps)
+            MouseArea {
+                id: allAppsButton
+                readonly property bool toApps: window.page === 0
+                Layout.preferredWidth: Math.round(screen.gu * 2)
+                Layout.preferredHeight: Layout.preferredWidth
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                Accessible.role: Accessible.Button
+                Accessible.name: toApps ? i18n("All apps") : i18n("Start")
+                onClicked: window.page = toApps ? 2 : 0
+                Rectangle {
+                    anchors.fill: parent
+                    radius: width / 2
+                    color: Qt.alpha(Kirigami.Theme.textColor, allAppsButton.pressed ? 0.3 : allAppsButton.containsMouse ? 0.15 : 0)
+                    border.width: Math.max(1, Math.round(screen.gu / 10))
+                    border.color: Qt.alpha(Kirigami.Theme.textColor, allAppsButton.containsMouse ? 0.9 : 0.6)
+                }
+                // an arrow, down or up (drawn: icon themes' arrows differ too much)
+                Canvas {
+                    id: arrow
+                    anchors.centerIn: parent
+                    width: Math.round(parent.width * 0.5)
+                    height: width
+                    rotation: allAppsButton.toApps ? 0 : 180
+                    opacity: allAppsButton.containsMouse ? 1 : 0.75
+                    readonly property color ink: Kirigami.Theme.textColor
+                    onInkChanged: requestPaint()
+                    onWidthChanged: requestPaint()
+                    onPaint: {
+                        const c = getContext("2d"), w = width, h = height
+                        c.reset()
+                        c.strokeStyle = ink
+                        c.lineWidth = Math.max(1.5, w / 9)
+                        c.lineCap = "round"
+                        c.lineJoin = "round"
+                        c.beginPath()
+                        c.moveTo(w / 2, h * 0.12); c.lineTo(w / 2, h * 0.88)
+                        c.moveTo(w * 0.18, h * 0.56); c.lineTo(w / 2, h * 0.88); c.lineTo(w * 0.82, h * 0.56)
+                        c.stroke()
+                    }
+                }
+                PlasmaComponents.ToolTip.text: Accessible.name
+                PlasmaComponents.ToolTip.visible: containsMouse
+            }
+            // apps installed lately and not started yet
+            PlasmaComponents.Label {
+                visible: window.page === 0 && window.start.newApps.length > 0
+                text: i18np("%1 new app", "%1 new apps", window.start.newApps.length)
+                opacity: newHover.hovered ? 1 : 0.75
+                HoverHandler { id: newHover; cursorShape: Qt.PointingHandCursor }
+                MouseArea { anchors.fill: parent; onClicked: { window.cfg.allView = 2; window.page = 2 } }
+            }
+            Item { Layout.fillWidth: true }
+            // the start page, zoomed out to see every group
+            PlasmaComponents.ToolButton {
+                visible: window.page === 0
+                icon.name: pages.board.zoomedOut ? "zoom-in" : "zoom-out"
+                text: pages.board.zoomedOut ? i18n("Zoom in") : i18n("Zoom out to see every group")
+                display: PlasmaComponents.AbstractButton.IconOnly
+                opacity: hovered ? 1 : 0.7
+                onClicked: pages.board.zoomedOut ? pages.board.zoomIn(-1) : pages.board.zoomOut()
+                PlasmaComponents.ToolTip.text: text + " (Ctrl+−)"
+                PlasmaComponents.ToolTip.visible: hovered
+            }
+        }
+
+        // ---- the charms: point at a right-hand corner ----------------------------------------
+        Repeater {
+            model: window.cfg.charms ? [0, 1] : []
+            delegate: Item {
+                required property int modelData
+                anchors.right: parent.right
+                y: modelData === 0 ? 0 : screen.height - height
+                width: Math.round(screen.gu * 0.8)
+                height: width
+                HoverHandler { onHoveredChanged: if (hovered) charms.shown = true }
+            }
+        }
+        Charms {
+            id: charms
+            start: window.start
+            anchors.fill: parent
+            onSearchRequested: { window.start.searchText = ""; search.forceActiveFocus() }
+            onSettingsRequested: at => settingsMenu.popup(charms, at.x, at.y)
+        }
+        PlasmaComponents.Menu {
+            id: settingsMenu
+            onAboutToShow: window.start.popupShown(this)
+            onAboutToHide: window.start.popupHidden(this)
+            PlasmaComponents.MenuItem {
+                text: i18n("Personalize Perfect Start…")
+                icon.name: "configure"
+                onTriggered: window.start.configureWidgets()
+            }
+            PlasmaComponents.MenuItem {
+                text: i18n("System Settings")
+                icon.name: "systemsettings"
+                onTriggered: window.start.openTarget("/usr/share/applications/systemsettings.desktop")
+            }
+            PlasmaComponents.MenuItem {
+                text: i18n("Help")
+                icon.name: "help-contents"
+                onTriggered: window.start.openUrl("https://github.com/Bloxmine/kde-perfect#perfect-start")
+            }
+            PlasmaComponents.MenuSeparator {}
+            PlasmaComponents.MenuItem {
+                text: i18n("Power")
+                icon.name: "system-shutdown"
+                onTriggered: powerMenu.popup(charms, 0, charms.height / 2)
+            }
+        }
+
         // ---- menus ---------------------------------------------------------------------
         KCoreAddons.KUser { id: user }
+        Sessions.SessionManagement { id: session }
         Sessions.SessionsModel {
             id: sessions
             includeUnusedSessions: false
@@ -286,6 +435,26 @@ Kicker.DashboardWindow {
                 onTriggered: { sessions.startNewSession(sessions.shouldLock); window.start.close() }
             }
             PlasmaComponents.MenuSeparator {}
+            PlasmaComponents.MenuItem {
+                visible: session.canLock
+                height: visible ? implicitHeight : 0
+                text: i18n("Lock")
+                icon.name: "system-lock-screen"
+                onTriggered: { window.start.close(); session.lock() }
+            }
+            PlasmaComponents.MenuItem {
+                visible: session.canLogout
+                height: visible ? implicitHeight : 0
+                text: i18n("Sign Out")
+                icon.name: "system-log-out"
+                onTriggered: { window.start.close(); session.requestLogout() }
+            }
+            PlasmaComponents.MenuSeparator {}
+            PlasmaComponents.MenuItem {
+                text: i18n("Change Account Picture")
+                icon.name: "user-identity"
+                onTriggered: window.start.openTarget("/usr/share/applications/kcm_users.desktop")
+            }
             PlasmaComponents.MenuItem {
                 text: i18n("Account Settings")
                 icon.name: "preferences-system-users"

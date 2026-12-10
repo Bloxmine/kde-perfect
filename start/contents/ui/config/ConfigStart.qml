@@ -19,6 +19,8 @@ KCM.SimpleKCM {
     property alias cfg_accentColor: accentCombo.currentIndex
     property alias cfg_textColor: textCombo.currentIndex
     property alias cfg_animations: animBox.checked
+    property alias cfg_charms: charmsBox.checked
+    property alias cfg_badges: badgesBox.checked
 
     Kirigami.FormLayout {
         QQC2.Button {
@@ -39,7 +41,7 @@ KCM.SimpleKCM {
         QQC2.ComboBox {
             id: allCombo
             Kirigami.FormData.label: i18n("All apps:")
-            model: [i18n("By category"), i18n("A to Z")]
+            model: [i18n("By category"), i18n("A to Z"), i18n("Most used")]
         }
         RowLayout {
             Kirigami.FormData.label: i18n("Rows of tiles:")
@@ -57,6 +59,15 @@ KCM.SimpleKCM {
             onClicked: page.cfg_groups = ""
             QQC2.ToolTip.text: i18n("Back to the tiles it started with (after Apply)")
             QQC2.ToolTip.visible: hovered
+        }
+        QQC2.CheckBox {
+            id: badgesBox
+            text: i18n("Show unread notifications on app tiles")
+        }
+        QQC2.CheckBox {
+            id: charmsBox
+            Kirigami.FormData.label: i18n("Charms:")
+            text: i18n("Show the charms in the right-hand corners")
         }
 
         Item { Kirigami.FormData.isSection: true }

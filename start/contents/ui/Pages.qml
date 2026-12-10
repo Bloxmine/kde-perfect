@@ -30,19 +30,29 @@ Item {
     readonly property real columnWidth: gu * 16
 
     readonly property var current: [startPage, recentPage, allPage, searchPage][page]
+    readonly property alias board: startPage
 
     function opened() {
         for (const p of [startPage, recentPage, allPage, searchPage]) p.reset()
     }
     // Enter in the search field
     function activateFirst() {
-        if (page === 3 && searchResults && searchResults.count > 0) start.trigger(searchResults, 0)
+        if (page === 3 && searchGroups.length) start.trigger(searchResults, searchGroups[0].items[0].row)
     }
     // Down in the search field: into the page
     function focusFirst() { current.nextItemInFocusChain(true).forceActiveFocus() }
 
     // the page shown comes in from the right
-    onPageChanged: if (start.animate) { slideIn.target = current; slideIn.restart() }
+    // (the page from `page` itself: `current` may not have caught up yet; and a page whose
+    // slide was cut short by the next one is made whole again)
+    onPageChanged: {
+        if (!start.animate) return
+        slideIn.stop()
+        for (const p of [startPage, recentPage, allPage, searchPage]) p.opacity = 1
+        slide.x = 0
+        slideIn.target = [startPage, recentPage, allPage, searchPage][page]
+        slideIn.restart()
+    }
     SequentialAnimation {
         id: slideIn
         property Item target
@@ -112,9 +122,28 @@ Item {
                 items: pages.start.categoriesModel.modelForRow(index)
             }
         }
-        // A to Z: one group per letter
+        // most used: the apps you start most, first
+        Loader {
+            active: pages.start.cfg.allView === 2
+            visible: active
+            sourceComponent: ListGroup {
+                title: i18n("Most used")
+                items: pages.start.mostUsedModel
+                empty: i18n("Apps you start show up here.")
+            }
+        }
+        // new: installed lately and not started yet (by category and A to Z have them too)
+        Loader {
+            active: pages.start.cfg.allView === 2 && pages.start.newApps.length > 0
+            visible: active
+            sourceComponent: ListGroup {
+                title: i18n("New")
+                items: pages.start.newApps
+            }
+        }
+        // A to Z: one group per letter (after the most used, every app)
         Repeater {
-            model: pages.start.cfg.allView === 1 ? pages.letters : []
+            model: pages.start.cfg.allView >= 1 ? pages.letters : []
             delegate: ListGroup {
                 required property var modelData
                 title: modelData.letter
@@ -133,7 +162,43 @@ Item {
         return out
     }
     // ---- search ---------------------------------------------------------------------------------
+    // the results, best first, in a group for each kind (apps, settings, files, the web…)
     readonly property var searchResults: start.runnerModel.count > 0 ? start.runnerModel.modelForRow(0) : null
+    property var searchGroups: []
+    Instantiator {
+        id: searchInst
+        model: pages.searchResults
+        delegate: QtObject {
+            required property int index
+            required property var model
+            readonly property var entry: ({ match: true, row: index, name: model.display || "", icon: model.decoration,
+                                            group: model.group || i18n("Results"), description: model.description || "",
+                                            favoriteId: model.favoriteId || "", url: model.url || "" })
+            onEntryChanged: regroup.restart()
+            function actions() { return model.hasActionList ? model.actionList : [] }
+        }
+        onObjectAdded: regroup.restart()
+        onObjectRemoved: regroup.restart()
+    }
+    Timer {
+        id: regroup
+        interval: 30
+        onTriggered: {
+            const groups = [], byName = {}
+            for (let i = 0; i < searchInst.count; i++) {
+                const o = searchInst.objectAt(i)
+                if (!o) continue
+                const e = o.entry
+                if (!byName[e.group]) { byName[e.group] = { title: e.group, items: [] }; groups.push(byName[e.group]) }
+                byName[e.group].items.push(e)
+            }
+            pages.searchGroups = groups
+        }
+    }
+    function searchActions(row) {
+        const o = searchInst.objectAt(row)
+        return o ? o.actions() : []
+    }
     HScroller {
         id: searchPage
         anchors.fill: parent
@@ -142,10 +207,19 @@ Item {
         start: pages.start
         side: pages.side
 
+        Repeater {
+            model: pages.searchGroups
+            delegate: ListGroup {
+                required property var modelData
+                title: modelData.title
+                items: modelData.items
+                subtitles: true
+            }
+        }
         ListGroup {
+            visible: pages.searchGroups.length === 0
             title: i18n("Results")
-            items: pages.searchResults
-            subtitles: true
+            items: []
             empty: pages.start.runnerModel.querying ? i18n("Searching…") : i18n("Nothing found")
         }
     }
@@ -198,7 +272,9 @@ Item {
                     width: pages.step * tg.tileWidth - pages.gap
                     height: pages.cell
                     onActivated: pages.start.trigger(tg.model, index)
-                    onMenuRequested: at => itemMenu.openFor(tg.model, index, model.favoriteId, t, at)
+                    onMenuRequested: at => itemMenu.openFor(tg.model, index, model.favoriteId, t, at,
+                                                            { name: model.display, icon: model.decoration, url: model.url || model.favoriteId,
+                                                              actions: model.hasActionList ? model.actionList : [] })
                 }
             }
         }
@@ -229,9 +305,22 @@ Item {
                     id: row
                     required property var model
                     required property int index
-                    // an app from the A to Z list, or an item of a Kicker model
-                    readonly property var app: Array.isArray(lg.items) ? model.modelData : null
-                    readonly property string favoriteId: app ? app.id : (model.favoriteId || "")
+                    // an app from the A to Z list, a search result, or an item of a Kicker model
+                    readonly property var entry: Array.isArray(lg.items) ? model.modelData : null
+                    readonly property var match: entry && entry.match ? entry : null
+                    readonly property var app: entry && !entry.match ? entry : null
+                    readonly property string favoriteId: app ? app.id : match ? match.favoriteId : (model.favoriteId || "")
+                    readonly property bool isNew: app ? !!app.isNew : !match && !!model.isNewlyInstalled
+                    // where it comes from, to start it and for its menu
+                    readonly property var sourceModel: match ? pages.searchResults : lg.items
+                    readonly property int sourceRow: match ? match.row : index
+                    // asked for when its menu opens (see appActions in main.qml)
+                    function extra() {
+                        if (app) return { name: app.name, actions: pages.start.appActions(app.id), isApp: true }
+                        if (match) return { name: match.name, icon: match.icon, url: match.url, actions: pages.searchActions(match.row) }
+                        return { name: model.display, icon: model.decoration, url: model.url || "",
+                                 actions: model.hasActionList ? model.actionList : [] }
+                    }
                     x: Math.floor(index / pages.perColumn) * pages.columnWidth
                     y: (index % pages.perColumn) * pages.rowHeight
                     width: pages.columnWidth - pages.gap
@@ -243,7 +332,7 @@ Item {
                     contentItem: RowLayout {
                         spacing: Kirigami.Units.largeSpacing
                         Kirigami.Icon {
-                            source: row.app ? row.app.icon : row.model.decoration
+                            source: row.entry ? row.entry.icon : row.model.decoration
                             Layout.preferredWidth: Kirigami.Units.iconSizes.medium
                             Layout.preferredHeight: Kirigami.Units.iconSizes.medium
                         }
@@ -253,13 +342,16 @@ Item {
                             PlasmaComponents.Label {
                                 id: label
                                 Layout.fillWidth: true
-                                text: row.app ? row.app.name : (row.model.display || "")
+                                text: row.entry ? row.entry.name : (row.model.display || "")
                                 elide: Text.ElideRight
                             }
                             PlasmaComponents.Label {
                                 Layout.fillWidth: true
-                                visible: lg.subtitles && text !== ""
-                                text: row.app ? "" : (row.model.group || row.model.description || "")
+                                visible: row.isNew || (lg.subtitles && text !== "")
+                                color: row.isNew ? Kirigami.Theme.highlightColor : Kirigami.Theme.textColor
+                                text: row.isNew ? i18nc("a newly installed app", "New")
+                                    : row.app ? "" : row.match ? row.match.description
+                                    : (row.model.group || row.model.description || "")
                                 font: Kirigami.Theme.smallFont
                                 opacity: 0.7
                                 elide: Text.ElideRight
@@ -271,13 +363,13 @@ Item {
                     Keys.onEnterPressed: activate()
                     function activate() {
                         if (app) pages.start.launchApp(app.id)
-                        else pages.start.trigger(lg.items, index)
+                        else pages.start.trigger(sourceModel, sourceRow)
                     }
-                    onPressAndHold: itemMenu.openFor(lg.items, index, favoriteId, row)
+                    onPressAndHold: itemMenu.openFor(sourceModel, sourceRow, favoriteId, row, null, extra())
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
-                        onClicked: mouse => itemMenu.openFor(lg.items, row.index, row.favoriteId, row, Qt.point(mouse.x, mouse.y))
+                        onClicked: mouse => itemMenu.openFor(row.sourceModel, row.sourceRow, row.favoriteId, row, Qt.point(mouse.x, mouse.y), row.extra())
                     }
                     onActiveFocusChanged: if (activeFocus) pages.current.ensureVisible(lg.x + x, width)
                 }
@@ -285,7 +377,7 @@ Item {
         }
     }
 
-    // right-click on an app anywhere but the start page: pin it there
+    // right-click on an app or a file anywhere but the start page: its actions, pin it there
     PlasmaComponents.Menu {
         id: itemMenu
         onAboutToShow: pages.start.popupShown(this)
@@ -293,9 +385,14 @@ Item {
         property string appId
         property var model
         property int row: -1
-        function openFor(m, r, favoriteId, atItem, at) {
+        property var extra: ({})
+        readonly property bool isApp: !!pages.start.appsById[appId]
+        // a file or folder: something with a URL that is not an app
+        readonly property string fileUrl: !isApp && extra.url && /^(file:|\/)/.test(String(extra.url)) ? String(extra.url) : ""
+        function openFor(m, r, favoriteId, atItem, at, ex) {
             model = m; row = r
             appId = pages.start.appId(favoriteId)
+            extra = ex || {}
             popup(atItem, at ? at.x : 0, at ? at.y : atItem.height)
         }
         PlasmaComponents.MenuItem {
@@ -307,14 +404,38 @@ Item {
                 else pages.start.launchApp(itemMenu.appId)
             }
         }
+        // its own actions: a new window, open with…, uninstall…
+        Instantiator {
+            model: itemMenu.extra.isApp ? itemMenu.extra.actions : pages.start.usableActions(itemMenu.extra.actions)
+            delegate: PlasmaComponents.MenuItem {
+                required property var modelData
+                text: modelData.text
+                icon.name: typeof modelData.icon === "string" ? modelData.icon : ""
+                onTriggered: {
+                    if (itemMenu.model && typeof itemMenu.model.trigger === "function")
+                        pages.start.trigger(itemMenu.model, itemMenu.row, modelData.actionId, modelData.actionArgument)
+                    else pages.start.appAction(itemMenu.appId, modelData)
+                }
+            }
+            onObjectAdded: (i, o) => itemMenu.insertItem(1 + i, o)
+            onObjectRemoved: (i, o) => itemMenu.removeItem(o)
+        }
+        PlasmaComponents.MenuSeparator {}
         PlasmaComponents.MenuItem {
-            readonly property bool isApp: !!pages.start.appsById[itemMenu.appId]
-            visible: isApp
+            visible: itemMenu.isApp
             height: visible ? implicitHeight : 0
             enabled: !pages.start.isPinned(itemMenu.appId)
             text: enabled ? i18n("Pin to Start") : i18n("Pinned to Start")
             icon.name: "window-pin"
             onTriggered: pages.start.pinApp(itemMenu.appId)
+        }
+        PlasmaComponents.MenuItem {
+            visible: itemMenu.fileUrl !== ""
+            height: visible ? implicitHeight : 0
+            enabled: !pages.start.isFilePinned(itemMenu.fileUrl)
+            text: enabled ? i18n("Pin to Start") : i18n("Pinned to Start")
+            icon.name: "window-pin"
+            onTriggered: pages.start.pinFile(itemMenu.fileUrl, itemMenu.extra.name, itemMenu.extra.icon)
         }
     }
 }

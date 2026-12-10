@@ -12,6 +12,13 @@ Item {
     default property alias groups: row.data
     property alias spacing: row.spacing
     readonly property alias flickable: flick
+    readonly property alias content: row
+    // how small the groups are drawn (the start page's zoomed-out view)
+    property real zoom: 1
+    // right-click on the background, at this point (in the scroller)
+    signal backgroundMenu(point at)
+    // Ctrl and the wheel: 1 in, -1 out
+    signal zoomRequested(int direction)
 
     function scrollBy(dx) {
         const to = Math.max(0, Math.min(flick.contentWidth - flick.width, (anim.running ? anim.to : flick.contentX) + dx))
@@ -31,7 +38,7 @@ Item {
     Flickable {
         id: flick
         anchors.fill: parent
-        contentWidth: row.width + scroller.side * 2
+        contentWidth: row.width * scroller.zoom + scroller.side * 2
         contentHeight: height
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
@@ -41,13 +48,20 @@ Item {
         MouseArea {
             width: Math.max(flick.contentWidth, flick.width)
             height: flick.height
-            onClicked: scroller.start.close()
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: mouse => {
+                if (mouse.button === Qt.RightButton) scroller.backgroundMenu(mapToItem(scroller, mouse.x, mouse.y))
+                else scroller.start.close()
+            }
+            onPressAndHold: mouse => scroller.backgroundMenu(mapToItem(scroller, mouse.x, mouse.y))
         }
         Row {
             id: row
             x: scroller.side
             height: flick.height
             spacing: Kirigami.Units.gridUnit * 3
+            scale: scroller.zoom
+            transformOrigin: Item.TopLeft
         }
     }
     NumberAnimation {
@@ -63,6 +77,10 @@ Item {
         target: null
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: event => {
+            if (event.modifiers & Qt.ControlModifier) {
+                scroller.zoomRequested(event.angleDelta.y > 0 ? 1 : -1)
+                return
+            }
             // a wheel goes up and down; a touchpad may go sideways too
             const d = Math.abs(event.angleDelta.x) > Math.abs(event.angleDelta.y) ? event.angleDelta.x : event.angleDelta.y
             if (event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0) {

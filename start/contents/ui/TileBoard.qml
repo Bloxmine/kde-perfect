@@ -7,6 +7,8 @@ import org.kde.kirigami as Kirigami
 // The start page: your groups of tiles. Each group fills as many columns as it needs, row by
 // row, its rows filling the height of the screen. Right-click a tile to resize, move or remove
 // it; drag it to move it; right-click a group's name to rename it or add tiles.
+// Zoomed out (Ctrl and the wheel, Ctrl+minus, or the button at the bottom right) every group
+// shows small, side by side: click one to zoom back in on it.
 HScroller {
     id: board
     property real cell: 100                   // a small tile
@@ -14,6 +16,74 @@ HScroller {
     property int rows: 4
     readonly property real step: cell + gap
     readonly property real titleHeight: Kirigami.Units.gridUnit * 2.2
+
+    // ---- zoom --------------------------------------------------------------------------------
+    property bool zoomedOut: false
+    // small enough for every group to fit across, but not tiny
+    readonly property real zoomedScale: Math.max(0.15, Math.min(0.4, (width - side * 2) / Math.max(1, content.width)))
+    zoom: zoomedOut ? zoomedScale : 1
+    Behavior on zoom {
+        enabled: board.start.animate
+        NumberAnimation { duration: Kirigami.Units.longDuration * 1.5; easing.type: Easing.OutCubic }
+    }
+    function zoomOut() {
+        if (zoomedOut) return
+        zoomedOut = true
+        reset()
+    }
+    // back in, at group gi (or where it was)
+    function zoomIn(gi) {
+        if (!zoomedOut) return
+        zoomedOut = false
+        reset()
+        const it = gi >= 0 ? groupRepeater.itemAt(gi) : null
+        if (it) { zoomedGroup = gi; zoomScroll.restart() }
+    }
+    property int zoomedGroup: -1
+    Timer {
+        id: zoomScroll
+        interval: board.start.animate ? Kirigami.Units.longDuration * 1.5 + 20 : 0
+        onTriggered: {
+            const it = groupRepeater.itemAt(board.zoomedGroup)
+            if (it) board.scrollBy(it.x - board.flickable.contentX)
+        }
+    }
+    onZoomRequested: dir => dir < 0 ? zoomOut() : zoomIn(-1)
+    Connections {
+        target: board.start
+        function onMenuOpenChanged() { if (!board.start.menuOpen) board.zoomedOut = false }
+    }
+
+    // right-click the background: add things, zoom out, settings
+    onBackgroundMenu: at => { boardMenu.group = Math.max(0, board.start.groups.length - 1); boardMenu.popup(board, at.x, at.y) }
+
+    // ---- the keyboard ----------------------------------------------------------------------------
+    // every tile there is, to move between with the arrow keys
+    function allTiles() {
+        const out = []
+        for (let g = 0; g < groupRepeater.count; g++) {
+            const it = groupRepeater.itemAt(g)
+            if (it) for (let t = 0; t < it.tileItems.count; t++) { const ti = it.tileItems.itemAt(t); if (ti) out.push(ti) }
+        }
+        return out
+    }
+    // the nearest tile from `from` that way (dx, dy: -1, 0 or 1)
+    function focusNear(from, dx, dy) {
+        const c = from.mapToItem(board, from.width / 2, from.height / 2)
+        let best = null, bestScore = Infinity
+        for (const t of allTiles()) {
+            if (t === from) continue
+            const p = t.mapToItem(board, t.width / 2, t.height / 2)
+            const ax = p.x - c.x, ay = p.y - c.y
+            // ahead that way, and not too far off to the side
+            const ahead = dx !== 0 ? ax * dx : ay * dy
+            const off = dx !== 0 ? Math.abs(ay) : Math.abs(ax)
+            if (ahead <= 1) continue
+            const score = ahead + off * 2
+            if (score < bestScore) { bestScore = score; best = t }
+        }
+        if (best) best.forceActiveFocus()
+    }
 
     // Where each tile of a group goes: [{x, y, w, h}] in small tiles, and the group's width.
     // The narrowest group that holds every tile within the rows, filled row by row, each tile
@@ -79,6 +149,18 @@ HScroller {
         g.splice(gi, 1)
         start.saveGroups(g)
     }
+    function moveGroup(from, to) {
+        const g = start.editGroups()
+        if (to < 0 || to >= g.length) return
+        g.splice(to, 0, g.splice(from, 1)[0])
+        start.saveGroups(g)
+    }
+    function setTileProperty(gi, ti, key, value) {
+        const g = start.editGroups()
+        if (value === undefined || value === "" || value === false) delete g[gi].tiles[ti][key]
+        else g[gi].tiles[ti][key] = value
+        start.saveGroups(g)
+    }
     function addGroup() {
         const g = start.editGroups()
         g.push({ name: i18n("Group"), tiles: [] })
@@ -124,6 +206,7 @@ HScroller {
             required property int index
             readonly property var placed: board.layout(modelData.tiles)
             property alias tiles: tileArea
+            property alias tileItems: tileRepeater
             // the columns of the groups before this one, for the opening animation
             readonly property int firstColumn: {
                 let c = 0
@@ -208,7 +291,40 @@ HScroller {
                         onActivated: board.activate(modelData)
                         onMenuRequested: at => tileMenu.openFor(group.index, index, modelData, tile, at)
                         onDropped: centre => board.dropTile(group.index, index, centre, group)
+                        onNavigate: (dx, dy) => board.focusNear(tile, dx, dy)
+                        editable: !board.zoomedOut
                         onActiveFocusChanged: if (activeFocus) board.ensureVisible(group.x + x, width)
+                    }
+                }
+
+                // zoomed out: the whole group is one thing to click, with its name big under it
+                MouseArea {
+                    visible: board.zoomedOut
+                    z: 50
+                    y: -board.titleHeight
+                    width: Math.max(parent.width, group.width)
+                    height: parent.height + board.titleHeight
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.RightButton) groupMenu.openFor(group.index, this, Qt.point(mouse.x, mouse.y))
+                        else board.zoomIn(group.index)
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: -board.gap * 2
+                        radius: Kirigami.Units.cornerRadius / board.zoom
+                        color: Qt.alpha(Kirigami.Theme.textColor, parent.containsMouse ? 0.15 : 0)
+                        border.width: 1 / board.zoom
+                        border.color: Qt.alpha(Kirigami.Theme.textColor, parent.containsMouse ? 0.5 : 0)
+                    }
+                    PlasmaComponents.Label {
+                        anchors.top: parent.bottom
+                        anchors.topMargin: board.gap * 3
+                        width: parent.width
+                        text: group.modelData.name || ""
+                        font.pixelSize: Math.round(Kirigami.Units.gridUnit * 1.4 / Math.max(0.15, board.zoom))
+                        elide: Text.ElideRight
                     }
                 }
             }
@@ -234,8 +350,11 @@ HScroller {
         property int tile: -1
         property var spec: ({})
         readonly property var info: board.start.tileTypes[spec.type] || null
+        readonly property bool isLive: !!info && !!info.file
+        property var appActions: []
         function openFor(gi, ti, s, tileItem, at) {
             group = gi; tile = ti; spec = s
+            appActions = s.type === "app" ? board.start.appActions(s.app) : []
             popup(tileItem, at.x, at.y)
         }
         PlasmaComponents.MenuItem {
@@ -245,23 +364,70 @@ HScroller {
             icon.name: "document-open"
             onTriggered: board.activate(tileMenu.spec)
         }
+        // the app's own actions: a new window, a jump list, uninstall…
+        Instantiator {
+            model: tileMenu.appActions
+            delegate: PlasmaComponents.MenuItem {
+                required property var modelData
+                text: modelData.text
+                icon.name: typeof modelData.icon === "string" ? modelData.icon : ""
+                onTriggered: board.start.appAction(tileMenu.spec.app, modelData)
+            }
+            onObjectAdded: (i, o) => tileMenu.insertItem(1 + i, o)
+            onObjectRemoved: (i, o) => tileMenu.removeItem(o)
+        }
         PlasmaComponents.MenuSeparator {
             visible: tileMenu.spec.type === "app" || tileMenu.spec.type === "place"
             height: visible ? implicitHeight : 0
         }
-        // the sizes this kind of tile comes in
-        Instantiator {
-            model: tileMenu.info ? tileMenu.info.sizes : []
-            delegate: PlasmaComponents.MenuItem {
-                required property var modelData
-                readonly property bool current: tileMenu.spec.w === modelData[0] && tileMenu.spec.h === modelData[1]
-                text: board.sizeName(modelData)
-                checkable: true
-                checked: current
-                onTriggered: board.setSize(tileMenu.group, tileMenu.tile, modelData[0], modelData[1])
+        PlasmaComponents.Menu {
+            id: sizeMenu
+            title: i18n("Resize")
+            icon.name: "transform-scale"
+            onAboutToShow: board.start.popupShown(this)
+            onAboutToHide: board.start.popupHidden(this)
+            // the sizes this kind of tile comes in
+            Instantiator {
+                model: tileMenu.info ? tileMenu.info.sizes : []
+                delegate: PlasmaComponents.MenuItem {
+                    required property var modelData
+                    text: board.sizeName(modelData)
+                    checkable: true
+                    checked: tileMenu.spec.w === modelData[0] && tileMenu.spec.h === modelData[1]
+                    onTriggered: board.setSize(tileMenu.group, tileMenu.tile, modelData[0], modelData[1])
+                }
+                onObjectAdded: (i, o) => sizeMenu.insertItem(i, o)
+                onObjectRemoved: (i, o) => sizeMenu.removeItem(o)
             }
-            onObjectAdded: (i, o) => tileMenu.insertItem(2 + i, o)
-            onObjectRemoved: (i, o) => tileMenu.removeItem(o)
+        }
+        PlasmaComponents.Menu {
+            id: colourMenu
+            title: i18n("Colour")
+            icon.name: "color-management"
+            onAboutToShow: board.start.popupShown(this)
+            onAboutToHide: board.start.popupHidden(this)
+            Instantiator {
+                model: board.tileColours
+                delegate: PlasmaComponents.MenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    checkable: true
+                    checked: (tileMenu.spec.color || "") === modelData.value
+                    // a swatch of the colour
+                    icon.name: modelData.value === "" ? "edit-clear" : ""
+                    icon.source: modelData.value === "" ? "" : board.swatch(modelData.value)
+                    onTriggered: board.setTileProperty(tileMenu.group, tileMenu.tile, "color", modelData.value)
+                }
+                onObjectAdded: (i, o) => colourMenu.insertItem(i, o)
+                onObjectRemoved: (i, o) => colourMenu.removeItem(o)
+            }
+        }
+        PlasmaComponents.MenuItem {
+            visible: tileMenu.isLive
+            height: visible ? implicitHeight : 0
+            text: tileMenu.spec.off ? i18n("Turn Live Tile On") : i18n("Turn Live Tile Off")
+            icon.name: tileMenu.spec.off ? "media-playback-start" : "media-playback-pause"
+            onTriggered: board.setTileProperty(tileMenu.group, tileMenu.tile, "off", !tileMenu.spec.off)
         }
         PlasmaComponents.MenuSeparator {}
         PlasmaComponents.MenuItem {
@@ -283,9 +449,73 @@ HScroller {
         }
         PlasmaComponents.MenuSeparator {}
         PlasmaComponents.MenuItem {
-            text: i18n("Remove from Start")
-            icon.name: "list-remove"
+            text: i18n("Unpin from Start")
+            icon.name: "window-unpin"
             onTriggered: board.removeTile(tileMenu.group, tileMenu.tile)
+        }
+    }
+    // the colours a tile can have: glass in your style's colours, your highlight, or one of
+    // the Breeze palette's
+    readonly property var tileColours: [
+        { name: i18nc("tile colour", "Glass"), value: "" },
+        { name: i18nc("tile colour", "Highlight"), value: "accent" },
+        { name: i18nc("tile colour", "Blue"), value: "#2980b9" },
+        { name: i18nc("tile colour", "Teal"), value: "#16a085" },
+        { name: i18nc("tile colour", "Green"), value: "#27ae60" },
+        { name: i18nc("tile colour", "Yellow"), value: "#c9961a" },
+        { name: i18nc("tile colour", "Orange"), value: "#d35400" },
+        { name: i18nc("tile colour", "Red"), value: "#c0392b" },
+        { name: i18nc("tile colour", "Pink"), value: "#b03575" },
+        { name: i18nc("tile colour", "Purple"), value: "#8e44ad" },
+        { name: i18nc("tile colour", "Slate"), value: "#34495e" }
+    ]
+    // a small square of colour, as a picture for a menu item
+    function swatch(c) {
+        const hex = c === "accent" ? String(Kirigami.Theme.highlightColor) : c
+        return "data:image/svg+xml;utf8," + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect x="1" y="1" width="14" height="14" rx="2" fill="'
+            + hex + '" stroke="#ffffff" stroke-opacity="0.5"/></svg>')
+    }
+
+    // right-click the background
+    PlasmaComponents.Menu {
+        id: boardMenu
+        property int group: 0
+        onAboutToShow: board.start.popupShown(this)
+        onAboutToHide: board.start.popupHidden(this)
+        PlasmaComponents.Menu {
+            id: boardAddMenu
+            title: i18n("Add Tile")
+            icon.name: "list-add"
+            onAboutToShow: board.start.popupShown(this)
+            onAboutToHide: board.start.popupHidden(this)
+            Instantiator {
+                model: board.start.addableTiles
+                delegate: PlasmaComponents.MenuItem {
+                    required property string modelData
+                    text: board.start.tileTypes[modelData].name
+                    icon.name: board.start.tileTypes[modelData].icon
+                    onTriggered: board.addLiveTile(boardMenu.group, modelData)
+                }
+                onObjectAdded: (i, o) => boardAddMenu.insertItem(i, o)
+                onObjectRemoved: (i, o) => boardAddMenu.removeItem(o)
+            }
+        }
+        PlasmaComponents.MenuItem {
+            text: i18n("Add Group")
+            icon.name: "folder-new"
+            onTriggered: board.addGroup()
+        }
+        PlasmaComponents.MenuItem {
+            text: board.zoomedOut ? i18n("Zoom In") : i18n("Zoom Out")
+            icon.name: board.zoomedOut ? "zoom-in" : "zoom-out"
+            onTriggered: board.zoomedOut ? board.zoomIn(-1) : board.zoomOut()
+        }
+        PlasmaComponents.MenuSeparator {}
+        PlasmaComponents.MenuItem {
+            text: i18n("Personalize…")
+            icon.name: "configure"
+            onTriggered: board.start.configureWidgets()
         }
     }
     function sizeName(s) {
@@ -303,7 +533,7 @@ HScroller {
         onAboutToHide: board.start.popupHidden(this)
         property int group: -1
         signal renameRequested(int gi)
-        function openFor(gi, item) { group = gi; popup(item, 0, item.height) }
+        function openFor(gi, item, at) { group = gi; popup(item, at ? at.x : 0, at ? at.y : item.height) }
         PlasmaComponents.MenuItem {
             text: i18n("Rename Group")
             icon.name: "edit-rename"
@@ -331,6 +561,19 @@ HScroller {
             text: i18n("Add Group")
             icon.name: "folder-new"
             onTriggered: board.addGroup()
+        }
+        PlasmaComponents.MenuSeparator {}
+        PlasmaComponents.MenuItem {
+            text: i18n("Move Group Left")
+            icon.name: "go-previous"
+            enabled: groupMenu.group > 0
+            onTriggered: board.moveGroup(groupMenu.group, groupMenu.group - 1)
+        }
+        PlasmaComponents.MenuItem {
+            text: i18n("Move Group Right")
+            icon.name: "go-next"
+            enabled: groupMenu.group < board.start.groups.length - 1
+            onTriggered: board.moveGroup(groupMenu.group, groupMenu.group + 1)
         }
         PlasmaComponents.MenuSeparator {}
         PlasmaComponents.MenuItem {
