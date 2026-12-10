@@ -1,0 +1,27 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "io.github.bloxmine.perfectstart",
+        "Name": "Perfect Start",
+        "Description": "A full-screen start screen: live tiles for weather, news, photos, music and your apps, side by side, with your recent apps and files and all your apps a click away.",
+        "Icon": "start-here-kde-symbolic",
+        "Category": "Application Launchers",
+        "License": "GPL-2.0-or-later",
+        "Version": "0.6",
+        "Website": "https://github.com/Bloxmine/kde-perfect",
+        "BugReportUrl": "https://github.com/Bloxmine/kde-perfect/issues",
+        "FormFactors": [
+            "horizontal",
+            "vertical"
+        ],
+        "Authors": [
+            {
+                "Name": "Bloxmine"
+            }
+        ]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
+}

@@ -29,6 +29,7 @@
 #   perfect.sh photos [DIR] -> pictures in DIR (default: Steam screenshots, else ~/Pictures),
 #                               newest first, one path per line, at most 300
 #   perfect.sh oldconfig ID -> settings saved before the menu became a containment, as JSON
+#   perfect.sh menuconfig   -> the settings of an installed Perfect Menu, for Perfect Start (menuconfig.py)
 
 set -u
 cmd=${1:-}; shift || true
@@ -311,6 +312,10 @@ photos)
     ;;
 oldconfig)
     python3 "$(dirname "$0")/oldconfig.py" "${1:-}" 2>/dev/null || echo '{}'
+    ;;
+menuconfig)
+    # Perfect Start: the settings of the Perfect Menu you have (menuconfig.py)
+    python3 "$(dirname "$0")/menuconfig.py" 2>/dev/null || echo '{}'
     ;;
 lock)
     loginctl lock-session 2>/dev/null || qdbus6 org.freedesktop.ScreenSaver /ScreenSaver Lock >/dev/null 2>&1

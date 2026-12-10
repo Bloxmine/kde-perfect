@@ -296,9 +296,10 @@ Item {
                 }
             }
 
-            // hourly or daily beside (½ tall) or under it (bigger)
+            // hourly or daily beside (½ tall) or under it (bigger; also on a tall square tile,
+            // as Perfect Start has)
             ColumnLayout {
-                visible: tile.cols >= 4
+                visible: tile.cols >= 4 || (tile.cols >= 2 && tile.rows >= 4)
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: parent.parent.wide && !parent.parent.tall ? (parent.width - parent.columnSpacing) / 2 : -1

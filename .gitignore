@@ -3,3 +3,4 @@
 .directory
 .vscode/
 .idea/
+__pycache__/
