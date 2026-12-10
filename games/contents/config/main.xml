@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- the panel button's icon -->
+    <entry name="icon" type="String"><default>input-gaming</default></entry>
+    <!-- the big cards with banner art, and the cover grid -->
+    <entry name="showLibrary" type="Bool"><default>true</default></entry>
+    <entry name="showCovers" type="Bool"><default>true</default></entry>
+    <entry name="libraryFilter" type="String"><default>installed</default></entry>
+    <entry name="libraryCardSize" type="Int"><default>9</default></entry>
+    <entry name="gamesShown" type="Int"><default>6</default></entry>
+    <entry name="favoriteGames" type="StringList"><default></default></entry>
+    <entry name="collapsedSections" type="StringList"><default></default></entry>
+    <!-- size of the panel popup, in grid units -->
+    <entry name="popupWidth" type="Int"><default>44</default></entry>
+    <entry name="popupHeight" type="Int"><default>34</default></entry>
+  </group>
+  <group name="Appearance">
+    <!-- 0: the colour scheme's highlight, 1: white -->
+    <entry name="accentColor" type="Int"><default>0</default></entry>
+    <!-- 0: the colour scheme's text, 1: white -->
+    <entry name="textColor" type="Int"><default>0</default></entry>
+    <entry name="animations" type="Bool"><default>true</default></entry>
+  </group>
+</kcfg>

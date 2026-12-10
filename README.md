@@ -37,6 +37,7 @@ A start menu for KDE Plasma 6, with search, all your apps, pinned apps, your Ste
   - Custom artwork you set in Steam is used when there is some.
 - **Games:** a compact grid of Steam covers, if you prefer that instead of, or as well as, the Game Library.
 - **Recent:** recently opened files.
+- **Game Library widget:** the Game Library and the game covers also come as a widget of their own, for people who want their games outside the menu. Put it on the desktop, or in a panel, where it is a button that folds them out. It has the same chips, cards, details and right-click menu (without *Pin to Menu* and *Add as Widget*), and scrolls the same way. Click a game to open its details, or click a cover to start it. Its settings choose which of the two it shows, their size, the popup size and the colours.
 - **Places and power:** a narrow strip on the left with your folders, notifications, your account, System Settings, and a power menu.
   - The power menu has lock, log out, sleep, restart and shut down. The battery's charge sits under it, with the time left in its tooltip.
   - On a Steam Deck or SteamOS-style system a gamepad button beside it switches to *Game Mode*.
@@ -112,6 +113,8 @@ cd kde-perfect
 
 Then right-click your panel and choose **Add or Manage Widgets…**, and drag **Perfect Menu** onto the panel. To use it in place of Kickoff, right-click Kickoff and choose **Show Alternatives…**.
 
+`install.sh` also installs the **Game Library** widget. Find it under the same *Add or Manage Widgets…* and drag it onto the desktop or a panel.
+
 To update, pull the latest version, run `./install.sh` again, and restart Plasma:
 
 ```sh
@@ -124,6 +127,7 @@ To uninstall:
 
 ```sh
 kpackagetool6 -t Plasma/Applet -r io.github.bloxmine.perfectmenu
+kpackagetool6 -t Plasma/Applet -r io.github.bloxmine.perfectgames
 ```
 
 ## Keyboard
@@ -172,6 +176,8 @@ The widgets use the same back ends as Plasma's own applets:
 - NetworkManager and BlueZ for Wi-Fi, Bluetooth and airplane mode
 - Plasma's notification, Night Light and power profile services for the other toggles
 - PulseAudio/PipeWire and PowerDevil for volume and brightness, KDE Connect for your phone, Klipper for the clipboard, UDisks for drives, and Plasma's calendar plugins for the agenda
+
+The Game Library widget (`games/`) is a plain widget built from the menu's own game sections: `install.sh` copies them in, with `GameData.qml` (the game list) and the helper, so the two stay the same.
 
 A small shell helper (`contents/code/perfect.sh`) reads what QML can't read on its own; `games.py` lists games from every launcher and `gamepad.py` reads controllers. It finds Steam's library folders, app manifests, cached art, play time from `localconfig.vdf` and Steam's cached store data (description, developers, achievements). It also finds weather pictures. Nothing is sent anywhere, apart from the optional hourly forecast and the news feeds you add. Achievement icons are loaded from Steam's servers, like in the Steam client.
 

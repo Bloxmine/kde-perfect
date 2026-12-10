@@ -297,7 +297,7 @@ ContainmentItem {
         run(["exists", "/usr/share/applications/steamos-gamemode.desktop"], out => hasGameMode = out.trim() === "1")
         loadGames()
         if (cfg.debugSearch) searchText = cfg.debugSearch
-        symTimer.start()
+        symIcons.load()
         loadWallpaper()
         run(["inputmethod"], out => systemKeyboard = out.trim() !== "")
         migrateOldConfig()
@@ -414,90 +414,24 @@ ContainmentItem {
     }
 
     // ---- monochrome icons ----------------------------------------------------
-    // Your icon theme's own "-symbolic" icons where it has them; for the ones it lacks,
-    // those of the themes it inherits from (Oxygen inherits Breeze). Plasma would otherwise
-    // fall back to the theme's coloured icon. The helper hands back copies in the text colour.
-    readonly property var symNames: [
-        "user-home-symbolic", "user-desktop-symbolic", "folder-documents-symbolic", "folder-pictures-symbolic",
-        "folder-music-symbolic", "folder-videos-symbolic", "folder-download-symbolic",
-        "system-shutdown-symbolic", "configure-symbolic", "list-add-symbolic",
-        "arrow-down-symbolic", "arrow-right-symbolic", "arrow-up-symbolic", "go-previous-symbolic", "go-next-symbolic",
-        "media-playback-start-symbolic", "media-playback-pause-symbolic", "view-refresh-symbolic",
-        "weather-clear-symbolic", "weather-clear-night-symbolic", "audio-volume-high-symbolic",
-        "audio-volume-muted-symbolic", "brightness-high-symbolic", "media-eject-symbolic",
-        "edit-copy-symbolic", "edit-delete-symbolic", "folder-open-symbolic",
-        "notifications-symbolic", "notifications-disabled-symbolic", "input-gaming-symbolic"
-    ]
-    property var symFiles: ({})
-    function sym(name) { return symFiles[name] ? "file://" + symFiles[name] : name }
-    readonly property color symColor: textColor
-    onSymColorChanged: symTimer.restart()
-    Timer { id: symTimer; interval: 300; onTriggered: root.loadSymIcons() }   // once the theme has settled
-    function loadSymIcons() {
-        const c = "#" + [symColor.r, symColor.g, symColor.b].map(v => ("0" + Math.round(v * 255).toString(16)).slice(-2)).join("")
-        run(["symicons", c].concat(symNames), out => {
-            const m = {}
-            for (const line of out.split("\n")) { const f = line.split("\t"); if (f.length === 2) m[f[0]] = f[1] }
-            symFiles = m
-        })
-    }
+    // in the text colour (see SymIcons)
+    SymIcons { id: symIcons; host: root; color: root.textColor }
+    function sym(name) { return symIcons.sym(name) }
 
     // ---- games ---------------------------------------------------------------
-    // Every game from every launcher (see games.py): installed first, most recently played first.
-    // {key, source, name, installed, lastPlayed, playtime, cover, hero, logo, launch, appid,
-    //  update, downloading, progress}
-    property var allGames: []
-    readonly property var games: allGames.filter(g => g.installed)     // what the game sections show by default
-    function loadGames() {
-        run(["games"], out => {
-            const url = p => !p ? "" : (p.indexOf("/") === 0 ? "file://" + p.split("/").map(encodeURIComponent).join("/") : p)
-            let list = []
-            const text = out.trim()
-            if (text.indexOf("[") === 0) {
-                try { list = JSON.parse(text) } catch (e) { console.warn("perfectmenu: bad game list", e) }
-            } else {
-                // no Python: the shell's Steam-only list (appid, name, lastPlayed, cover, hero, logo)
-                for (const line of text.split("\n")) {
-                    const f = line.split("\t")
-                    if (f.length < 4 || !f[0]) continue
-                    list.push({ key: "steam:" + f[0], source: "steam", appid: f[0], name: f[1], installed: true,
-                                lastPlayed: Number(f[2]) || 0, playtime: -1, cover: f[3], hero: f[4] || "", logo: f[5] || "",
-                                launch: "steam://rungameid/" + f[0] })
-                }
-                list.sort((a, b) => (b.lastPlayed - a.lastPlayed) || a.name.localeCompare(b.name))
-            }
-            for (const g of list) { g.cover = url(g.cover); g.hero = url(g.hero); g.logo = url(g.logo) }
-            allGames = list
-        })
-    }
-    // a game object (or a Steam app id): play it, or install it if it isn't
-    function playGame(g) {
-        if (typeof g !== "object") { openUrl("steam://rungameid/" + g); return }
-        if (g.launch) openUrl(g.launch)
-    }
-    // the launcher a game comes from
-    function openLauncher(source) {
-        const urls = { steam: "steam://open/games", shortcut: "steam://open/games", epic: "heroic://", gog: "heroic://",
-                       amazon: "heroic://", lutris: "lutris:", itch: "itch://library" }
-        if (urls[source]) openUrl(urls[source])
-    }
-    function gameByKey(key) { return allGames.find(g => g.key === key) || null }
-    readonly property var storeNames: ({
-        steam: i18n("Steam"), shortcut: i18n("Non-Steam"), epic: i18n("Epic"), gog: i18n("GOG"),
-        amazon: i18n("Amazon"), lutris: i18n("Lutris"), bottles: i18n("Bottles"), itch: i18n("itch.io")
-    })
-    readonly property var storeIcons: ({
-        steam: "steam", shortcut: "steam", epic: "com.heroicgameslauncher.hgl", gog: "com.heroicgameslauncher.hgl",
-        amazon: "com.heroicgameslauncher.hgl", lutris: "net.lutris.Lutris", bottles: "com.usebottles.bottles", itch: "io.itch.itch"
-    })
-
-    // favourite games (keys), for the library's Favourites filter
-    function isFavoriteGame(key) { return Array.from(cfg.favoriteGames || []).indexOf(key) >= 0 }
-    function setFavoriteGame(key, on) {
-        const l = Array.from(cfg.favoriteGames || []).filter(k => k !== key)
-        if (on) l.push(key)
-        cfg.favoriteGames = l
-    }
+    // shared with the Game Library widget (see GameData)
+    GameData { id: gameData; host: root }
+    readonly property alias allGames: gameData.allGames
+    readonly property alias games: gameData.games
+    function loadGames() { gameData.load() }
+    function playGame(g) { gameData.play(g) }
+    function openLauncher(source) { gameData.openLauncher(source) }
+    function gameByKey(key) { return gameData.byKey(key) }
+    readonly property alias storeNames: gameData.storeNames
+    readonly property alias storeIcons: gameData.storeIcons
+    function isFavoriteGame(key) { return gameData.isFavorite(key) }
+    function setFavoriteGame(key, on) { gameData.setFavorite(key, on) }
+    function steamDetails(appid, cb) { gameData.steamDetails(appid, cb) }
     // a game in Pinned: a small .desktop file that starts it, pinned like any app
     function pinGame(g) {
         const icon = g.source === "steam" ? "steam_icon_" + g.appid : (urlToPath(g.cover) || "applications-games")
@@ -573,26 +507,6 @@ ContainmentItem {
         notifier.setHint("sound-name", "alarm-clock-elapsed")
         notifier.sendEvent()
     }
-
-    // everything Steam keeps locally about one game (see perfect.sh steamdetails)
-    function steamDetails(appid, cb) {
-        run(["steamdetails", String(appid)], out => {
-            const d = { shots: [], store: {} }
-            const url = p => p ? "file://" + p : ""
-            for (const line of out.split("\n")) {
-                const tab = line.indexOf("\t")
-                if (tab < 0) continue
-                const k = line.slice(0, tab), v = line.slice(tab + 1)
-                if (k === "shot") d.shots.push(url(v))
-                else if (k === "json") {
-                    try { for (const [key, val] of JSON.parse(v)) d.store[key] = val && val.data } catch (e) {}
-                } else if (["cover", "header", "hero", "logo"].indexOf(k) >= 0) d[k] = url(v)
-                else d[k] = v
-            }
-            cb(d)
-        })
-    }
-
 
     // ---- popup ---------------------------------------------------------------
     // a button in a panel; the menu itself when placed on the desktop

@@ -26,13 +26,16 @@ PlasmaComponents.Menu {
         onTriggered: gameMenu.menu.setFavoriteGame(gameMenu.game.key, !fav)
     }
     PlasmaComponents.MenuItem {
-        visible: gameMenu.installed
+        // only in the menu, not in the Game Library widget
+        visible: gameMenu.installed && typeof gameMenu.menu.pinGame === "function"
         height: visible ? implicitHeight : 0
         text: i18n("Pin to Menu")
         icon.name: "window-pin"
         onTriggered: gameMenu.menu.pinGame(gameMenu.game)
     }
     PlasmaComponents.MenuItem {
+        visible: typeof gameMenu.menu.addWidget === "function"
+        height: visible ? implicitHeight : 0
         text: i18n("Add as Widget")
         icon.name: "list-add"
         onTriggered: gameMenu.menu.addWidget({ type: "game", key: gameMenu.game.key, w: 2, h: 2 })

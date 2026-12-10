@@ -1,0 +1,25 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "io.github.bloxmine.perfectgames",
+        "Name": "Game Library",
+        "Description": "Your games from Steam and other launchers, as in Perfect Menu: on the desktop, or a panel button that folds out.",
+        "Icon": "input-gaming",
+        "Category": "Fun and Games",
+        "License": "GPL-2.0-or-later",
+        "Version": "0.6",
+        "Website": "https://github.com/Bloxmine/kde-perfect",
+        "BugReportUrl": "https://github.com/Bloxmine/kde-perfect/issues",
+        "FormFactors": [
+            "desktop",
+            "horizontal",
+            "vertical"
+        ],
+        "Authors": [
+            {
+                "Name": "Bloxmine"
+            }
+        ]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
