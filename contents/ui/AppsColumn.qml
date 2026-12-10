@@ -21,8 +21,15 @@ FocusScope {
     property var trail: []
     readonly property var category: trail.length ? trail[trail.length - 1].model : null
     readonly property string categoryName: trail.length ? trail[trail.length - 1].name : ""
-    function openCategory(model, name) { trail = trail.concat([{ model: model, name: name }]) }
-    function categoryBack() { trail = trail.slice(0, -1) }
+    function openCategory(model, name) { trail = trail.concat([{ model: model, name: name }]); slide(1) }
+    function categoryBack() { trail = trail.slice(0, -1); slide(-1) }
+    // the new list slides in: from the right when a category opens, from the left going back
+    property int slideFrom: 0
+    function slide(dir) {
+        if (!menu.animate) return
+        slideFrom = catScroll.mirrored ? -dir : dir
+        catSlide.restart()
+    }
     onByCategoryChanged: trail = []
     readonly property var view: byCategory ? catList : list
 
@@ -80,6 +87,7 @@ FocusScope {
                 PlasmaComponents.ToolTip.visible: hovered
             }
             Kirigami.Heading {
+                id: catTitle
                 Layout.fillWidth: true
                 level: 3
                 text: column.byCategory && column.category ? column.categoryName : i18n("All apps")
@@ -180,6 +188,15 @@ FocusScope {
                 highlightMoveDuration: 0
                 boundsBehavior: Flickable.StopAtBounds
                 highlight: PlasmaExtras.Highlight {}
+                // only the rows move, so they stay inside the list's clip
+                Translate { id: catShift }
+                Component.onCompleted: contentItem.transform = [catShift]
+                ParallelAnimation {
+                    id: catSlide
+                    NumberAnimation { target: catShift; property: "x"; from: column.slideFrom * Kirigami.Units.gridUnit * 4; to: 0; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: catList; property: "opacity"; from: 0; to: 1; duration: Kirigami.Units.longDuration; easing.type: Easing.OutQuad }
+                    NumberAnimation { target: catTitle; property: "opacity"; from: 0; to: 1; duration: Kirigami.Units.longDuration; easing.type: Easing.OutQuad }
+                }
                 function activate(i) {
                     // a category (or a category inside one): open it; an app: start it
                     const sub = model.modelForRow ? model.modelForRow(i) : null
