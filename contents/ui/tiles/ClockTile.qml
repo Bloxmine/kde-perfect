@@ -28,6 +28,7 @@ Item {
     }
 
     ColumnLayout {
+        id: column
         anchors.fill: parent
         anchors.margins: Kirigami.Units.smallSpacing * 2
         spacing: 0
@@ -35,8 +36,11 @@ Item {
         PlasmaComponents.Label {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            // the font follows the room the tile leaves; nothing here follows the font
+            Layout.preferredHeight: 0
+            Layout.minimumHeight: 0
             text: Qt.formatTime(tile.now, tile.timeFormat)
-            font.pixelSize: height
+            font.pixelSize: Math.max(8, column.height - (date.visible ? date.implicitHeight : 0))
             font.weight: Font.Light
             fontSizeMode: Text.Fit
             minimumPixelSize: 8
@@ -44,6 +48,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
         PlasmaComponents.Label {
+            id: date
             Layout.fillWidth: true
             visible: tile.rows > 1 || tile.cols > 1
             text: tile.rows > 1 ? Qt.formatDate(tile.now, Locale.LongFormat)
